@@ -68,7 +68,7 @@
 \setbeamertemplate{footline}{%
   \begin{beamercolorbox}[wd=\paperwidth,ht=3.4ex,dp=1.4ex,leftskip=1.1cm,rightskip=1.1cm]{footline}
     \scriptsize
-    \etiq{1}{Problema y objetivos}\quad\etiq{2}{Propuesta}\quad\etiq{3}{Resultados}\quad\etiq{4}{Cierre}
+    \etiq{1}{ST-CC y su problema}\quad\etiq{2}{Objetivos}\quad\etiq{3}{Propuesta}\quad\etiq{4}{Resultados}\quad\etiq{5}{Cierre}
     \hfill L. F. Diaz Alvizuri \enspace\textbar\enspace\insertframenumber
   \end{beamercolorbox}}
 
@@ -217,10 +217,43 @@
 \end{frame}
 
 % =====================================================================
-% PROBLEMA Y OBJETIVOS
+% ST-CC Y SU PROBLEMA
 % =====================================================================
 \parte{1}
-\begin{frame}{Un detalle local obliga a refinar toda la rejilla}
+\begin{frame}{Punto de partida: ST-CC resume la movilidad en un tablero}
+  \vspace{0.5ex}
+  \centering
+  \begin{tikzpicture}[>={Stealth[length=2.6mm]},
+      tit/.style={font=\footnotesize\bfseries,text=ucspblue,anchor=north,align=center},
+      exp/.style={font=\scriptsize,anchor=north,align=center,text width=3.9cm}]
+    % 1. Matriz de conteos sin ordenar
+    \begin{scope}[x=0.27cm,y=0.27cm,shift={(-0.32cm,-0.3cm)}]
+      \foreach \r in {0,...,10}{\foreach \c in {0,...,11}{%
+        \pgfmathtruncatemacro{\v}{mod(\r*37+\c*53+\r*\c*11,61)+8}%
+        \fill[ucspblue!\v] (\c,-\r) rectangle ++(1,-1);}}
+      \draw[black!40] (0,0) rectangle (12,-11);
+      \node[rotate=90,font=\tiny,text=softgray,anchor=south] at (0,-5.5) {66 zonas};
+      \node[font=\tiny,text=softgray,anchor=south] at (6,0) {12 franjas de 2 h};
+    \end{scope}
+    \node[tit] at (1.3,-3.75) {1. Matriz de viajes};
+    \node[exp] at (1.3,-4.2) {Llegadas de taxi a cada zona de Manhattan en cada franja, promedio por día};
+    % 2. Tablero de BBAC
+    \node[anchor=north,inner sep=0] at (5.8,0.15)
+      {\includegraphics[height=3.6cm]{../../Implementaciones/Resultados/ST-CC/figuras/checkerboard_weekday.png}};
+    \node[tit] at (5.8,-3.75) {2. Co-agrupamiento \BBAC};
+    \node[exp] at (5.8,-4.2) {Agrupa zonas y horas \alert{a la vez}, y la matriz queda en un tablero de $8\times4$ bloques};
+    % 3. Estados de actividad
+    \node[anchor=north,inner sep=0] at (10.4,0.15)
+      {\includegraphics[height=3.6cm]{../../Implementaciones/Resultados/ST-CC/figuras/refinamiento_kmeans_weekday.png}};
+    \node[tit] at (10.4,-3.75) {3. Estados de actividad};
+    \node[exp] at (10.4,-4.2) {K-means da a cada bloque un nivel, de muy bajo (VL) a alto (H)};
+    \draw[->,thick,acc] (3.25,-1.6) -- (4.15,-1.6);
+    \draw[->,thick,acc] (7.5,-1.6) -- (9.05,-1.6);
+  \end{tikzpicture}
+  \remate{Cada bloque se lee como «este grupo de zonas en este grupo de horas» \cite{Liu2021}.}
+\end{frame}
+
+\begin{frame}{El problema: el tablero es global}
   \vspace{1ex}
   \begin{columns}[c]
     \column{0.56\textwidth}
@@ -229,13 +262,20 @@
     {\scriptsize\color{softgray} datos con un foco local \hspace{1.6cm} tablero de \STCC}
     \column{0.40\textwidth}
     \small
-    \STCC\ \cite{Liu2021} agrupa a la vez zonas y horas de los taxis de Manhattan en un
-    \alert{tablero} de bloques.\\[2ex]
-    Cada corte cruza \alert{toda} la matriz, así que lo que pasa solo dentro de un bloque se promedia.
+    \begin{itemize}
+      \setlength{\itemsep}{1.6ex}
+      \item Cada corte cruza \alert{toda} la matriz, así que lo que pasa solo dentro de un bloque se promedia.
+      \item Para ver un foco hay que subir $K_R$ o $K_T$ en \alert{toda} la matriz, con parámetros donde no hacen falta.
+      \item No hay un criterio estadístico que diga si un bloque merece dividirse.
+    \end{itemize}
   \end{columns}
   \remate{¿Cómo refinar \textbf{solo donde hace falta}, y decidirlo con una prueba estadística?}
 \end{frame}
 
+% =====================================================================
+% OBJETIVOS
+% =====================================================================
+\parte{2}
 \begin{frame}{Objetivos}
   \vspace{0.5ex}
   {\color{softgray}\scriptsize OBJETIVO GENERAL}\\[0.4ex]
@@ -262,7 +302,7 @@
 % =====================================================================
 % PROPUESTA
 % =====================================================================
-\parte{2}
+\parte{3}
 \begin{frame}{Propuesta: AST-CC refina un bloque solo si la evidencia lo pide}
   \begin{columns}[c]
     \column{0.56\textwidth}
@@ -339,7 +379,7 @@
 % =====================================================================
 % RESULTADOS
 % =====================================================================
-\parte{3}
+\parte{4}
 \begin{frame}{R1 \;·\; Las pruebas clásicas se engañan con datos reales}
   \begin{columns}[c]
     \column{0.58\textwidth}
@@ -509,7 +549,7 @@
 % =====================================================================
 % CIERRE
 % =====================================================================
-\parte{4}
+\parte{5}
 \begin{frame}{Conclusiones}
   \vspace{2ex}
   \begin{columns}[T]
