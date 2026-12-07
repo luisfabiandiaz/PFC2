@@ -207,32 +207,38 @@ conclusiones, y cada uno se resume en los elementos siguientes.
     \item El Capítulo~\ref{chap:resultados} expone los experimentos con
           datos sintéticos y reales, junto con el análisis de los
           resultados.
-    \item El Capítulo~\ref{chap:conclusiones} resume las conclusiones, los
-          problemas encontrados, las recomendaciones y los trabajos futuros.
+    \item El Capítulo~\ref{chap:conclusiones} resume las conclusiones preliminares,
+          los problemas encontrados, las recomendaciones y los trabajos futuros.
 \end{itemize}
 
 % ---------------------------------------------------------------------
 \section{Cronograma}
 \label{sec:cronograma}
 
-La Tabla~\ref{tab:cronograma} presenta la planificación de las actividades
-de la tesis, organizadas en diez meses y vinculadas a los objetivos
-específicos (\ac{OE}) definidos en la Sección~\ref{subsec:objetivos-especificos}. Las
-primeras actividades corresponden a la revisión de la literatura y a la
-reproducción de \ac{ST-CC}, que sirven de base para el resto del trabajo. Luego
-siguen el diseño y la implementación del método, su evaluación con datos
-sintéticos y reales, y por último la redacción final y la revisión con el
-asesor.
+La Tabla~\ref{tab:cronograma} presenta la planificación de las actividades de
+toda la tesis, repartidas entre los cursos de Proyecto Final de Carrera II, de
+agosto a diciembre de 2026, y Proyecto Final de Carrera III, de marzo a julio de
+2027, y vinculadas a los objetivos específicos (\ac{OE}) definidos en la
+Sección~\ref{subsec:objetivos-especificos}. Las primeras actividades corresponden
+a la revisión de la literatura y a la reproducción de \ac{ST-CC}, que sirven de
+base para el resto del trabajo, y les siguen el diseño y la implementación del
+método y su evaluación con datos sintéticos y reales. Las actividades del primer
+curso, que terminan con este documento, cubren el 80\,\% de los resultados de la
+tesis, mientras que las del segundo completan la evaluación sobre datos reales
+con el ajuste en otros meses y el contraste con información externa, amplían los
+escenarios sintéticos que la calibración actual no cubre y cierran con la
+redacción final y la sustentación.
 
 \begin{table}[htbp]
 \centering
 \small
-\setlength{\tabcolsep}{3pt}  % requiere \usepackage{array} en el preámbulo
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.4cm} c *{10}{c}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm} c *{5}{c} | *{5}{c}}
 \hline
+ & & \multicolumn{5}{c|}{\textbf{PFC II (2026)}} & \multicolumn{5}{c}{\textbf{PFC III (2027)}} \\
 \textbf{Actividad} & \textbf{OE} &
-\textbf{M1} & \textbf{M2} & \textbf{M3} & \textbf{M4} & \textbf{M5} &
-\textbf{M6} & \textbf{M7} & \textbf{M8} & \textbf{M9} & \textbf{M10} \\
+\textbf{Ago} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Dic} &
+\textbf{Mar} & \textbf{Abr} & \textbf{May} & \textbf{Jun} & \textbf{Jul} \\
 \hline
 Revisión de la literatura y redacción del marco teórico
     & -- & $\bullet$ & $\bullet$ & & & & & & & & \\
@@ -240,22 +246,32 @@ Reproducción de \ac{ST-CC} sobre los datos de taxis de Manhattan
     & 4 & & $\bullet$ & $\bullet$ & & & & & & & \\
 Formulación del árbol de bloques y del criterio de heterogeneidad
     & 1 & & $\bullet$ & $\bullet$ & & & & & & & \\
-Diseño de la regla de decisión, parada y control de multiplicidad
+Diseño de la regla de decisión, la calibración y el control de multiplicidad
     & 2 & & & $\bullet$ & $\bullet$ & & & & & & \\
 Implementación del método propuesto
-    & 3 & & & & $\bullet$ & $\bullet$ & $\bullet$ & & & & \\
-Generación de datos sintéticos y experimentos de calibración y potencia
-    & 3 & & & & & $\bullet$ & $\bullet$ & & & & \\
-Experimentos con datos reales y comparación con métodos base
+    & 3 & & & $\bullet$ & $\bullet$ & & & & & & \\
+Experimentos de calibración y potencia con datos sintéticos
+    & 3 & & & & $\bullet$ & & & & & & \\
+Experimentos con datos reales, comparación, estabilidad y replicación en 2017
+    & 4 & & & & $\bullet$ & $\bullet$ & & & & & \\
+Redacción del avance de tesis y exposición
+    & -- & & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & & & & & \\
+\hline
+\multicolumn{12}{c}{\footnotesize 80\,\% de los resultados} \\
+\hline
+Escenarios sintéticos con la variabilidad del periodo feriado y con una rejilla global como verdad
+    & 3 & & & & & & $\bullet$ & $\bullet$ & & & \\
+Ajuste del árbol con otros meses de 2017 y comparación de sus cortes
     & 4 & & & & & & $\bullet$ & $\bullet$ & & & \\
-Análisis de estabilidad y visualización de resultados
+Contraste de los patrones con información de uso del suelo y empleo
     & 4 & & & & & & & $\bullet$ & $\bullet$ & & \\
-Redacción de propuesta, resultados y conclusiones
-    & -- & & & & & & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & \\
-Revisión con el asesor y sustentación
-    & -- & & & & & & & & & $\bullet$ & $\bullet$ \\
+Redacción final y revisión con el asesor
+    & -- & & & & & & & & $\bullet$ & $\bullet$ & \\
+Sustentación
+    & -- & & & & & & & & & & $\bullet$ \\
 \hline
 \end{tabular}
-\caption{Cronograma de actividades de la tesis.}
+\caption{Cronograma de actividades de la tesis. Las actividades del Proyecto
+Final de Carrera II corresponden al 80\,\% de los resultados.}
 \label{tab:cronograma}
 \end{table}

@@ -1,16 +1,187 @@
-\chapter{Conclusiones y Trabajos Futuros}\label{chap:conclusiones}
+\chapter{Conclusiones Preliminares y Trabajos Futuros}\label{chap:conclusiones}
 
-Las conclusiones de la tesis son una parte muy importante y tiene las siguientes partes.
+Este capítulo recoge las conclusiones que permiten los resultados obtenidos hasta
+ahora, organizadas según los objetivos específicos del
+Capítulo~\ref{chap:introduccion}, y cierra con los problemas que surgieron durante el
+trabajo, las recomendaciones que se desprenden de ellos y las líneas que quedan
+abiertas. Las conclusiones son preliminares porque una parte de la evaluación
+sobre datos reales queda para la siguiente etapa de la tesis, en particular el
+ajuste con otros meses distintos de noviembre de 2017 y el contraste de la
+lectura de los patrones con información externa sobre el uso del suelo.
 
-Escribir las conclusiones de su trabajo por cada uno de los objetivos específicos definidos en el Capítulo 1 y luego escribir la conclusión general de tu trabajo.
+% ---------------------------------------------------------------------
+\section{Conclusiones}\label{sec:conc-conclusiones}
 
-\section{Problemas encontrados}
-La segunda  parte de este capítulo corresponde a los problemas encontrados, esta sección es muy importante para que los siguientes estudiantes o investigadores que hagan algo en esta línea no cometan los mismos errores y tu tesis sea un buen peldaño para avanzar más rápido.
+Respecto del primer objetivo específico, la tesis formuló el refinamiento como un
+árbol de bloques anidados que parte de la partición en tablero de \ac{BBACI} y
+corta cada bloque en filas, en columnas o en ambas a la vez, de modo que el
+resultado es una teselación guillotina que conserva la lectura de cada hoja como
+un grupo de regiones y un grupo de horarios. El criterio de heterogeneidad no es
+una medida añadida al marco original, ya que la Proposición~\ref{prop:ganancia}
+muestra que, bajo el modelo de independencia por hoja, la divergencia del árbol
+se descompone exactamente entre sus hojas y la ganancia de cada corte es un
+estadístico de razón de verosimilitud, y el Corolario~\ref{cor:stcc} muestra que
+la suma de esas ganancias es el término de interacción local que la función
+objetivo de \ac{ST-CC} deja sin modelar. El criterio con el que se refina y el
+criterio con el que \ac{ST-CC} agrupa son, por tanto, la misma cantidad medida a
+escalas distintas, y esa coherencia es la que permite comparar el árbol con
+\ac{ST-CC} y con las rejillas globales con una sola medida de error.
 
-\section{Recomendaciones}
-En esta sección el tesista debe reflejar que la tesis ha permitido adquirir nuevos conocimientos que podrían servir para guiar otros trabajos en el futuro.
+Respecto del segundo objetivo, la regla de decisión combina una prueba ómnibus
+por bloque, la búsqueda de los cortes admisibles, que son los significativos
+cuya ganancia corregida alcanza el umbral $\delta$, y la elección entre ellos del
+de mayor estadístico estandarizado, con un reparto del nivel de significancia
+proporcional a la masa de cada bloque a lo largo del árbol. Los experimentos de
+calibración mostraron que cada una de estas piezas es necesaria. La nula de
+Poisson, que es la que se obtiene al leer la I-divergencia como verosimilitud,
+produce entre 13 y 26 cortes espurios por réplica en los escenarios con
+variabilidad entre días y un FWER de 1, mientras que el \emph{bootstrap} de días
+mantiene el FWER en 0.000, 0.005 y 0.030 en los tres escenarios sintéticos. Del
+mismo modo, el p-valor ingenuo del mejor corte de un bloque de 13 filas, elegido
+entre 4\,095 candidatos, rechaza en el 97\,\% de los bloques nulos, y la
+corrección min-P, que repite la búsqueda en cada réplica, lo devuelve a valores
+cercanos a 0.05. El umbral de tamaño de efecto cumple un papel distinto del de
+la prueba, ya que con millones de viajes casi cualquier diferencia es
+significativa, y $\delta$ fija la resolución a la que se quiere describir la
+movilidad. Los datos no permitieron elegir ese umbral, porque la pérdida fuera de
+la muestra baja de forma monótona hasta el modelo saturado, de modo que la tesis
+lo trata como una decisión de resolución con dos niveles, uno para el árbol
+completo y otro para un árbol resumido que pueda leerse.
 
-\section{Trabajos futuros}
-En base a los puntos anteriores es recomendable que tu tesis también sugiera trabajos futuros. Esta sección es esecialmente útil para otras ideas de tesis.
+Respecto del tercer objetivo, el método se implementó como una biblioteca de
+Python con pruebas automáticas que verifican tanto las identidades del marco
+teórico como el comportamiento del algoritmo, y se evaluó sobre datos sintéticos
+con patrones locales conocidos. Con el umbral del árbol completo el método
+detecta el 54\,\% de los patrones con una información mutua poblacional de
+0.0007 nats por viaje, el 94\,\% con 0.0019 y prácticamente todos desde 0.0035,
+sin perder potencia frente a $\delta = 0$, y en ningún caso refinó un bloque sin
+patrón en más del 2\,\% de las réplicas. También recupera patrones en tablero,
+anidados y cruzados entre bloques, y repara una partición base que agrupa por
+volumen, como la de \ac{ST-CC}, eliminando el 99.6\,\% del exceso de divergencia
+respecto de la verdad. Frente a rejillas globales optimizadas con al menos tantos
+parámetros, el árbol queda más cerca de la verdad en el 100\,\% de las réplicas
+de los cinco escenarios con estructura local. La garantía de control del error
+sigue siendo aproximada, porque la jerarquía se construye con los mismos datos
+que se prueban, pero en ningún experimento el FWER superó 0.03.
 
-Todo este capítulo no debe ser más de unas 4 páginas.
+Respecto del cuarto objetivo, sobre los viajes en taxi de Manhattan de noviembre
+de 2017 el árbol completo elimina el 95.9 y el 90.7\,\% de la interacción que
+\ac{ST-CC} deja dentro de sus bloques en los periodos laborable y feriado, y
+reduce la pérdida fuera de la muestra en los once meses restantes de 10.80 a 3.96
+y de 26.67 a 10.55 milésimas de nat por viaje. En el periodo laborable supera a
+las rejillas globales optimizadas, con una divergencia un 47\,\% menor que la de
+la mejor rejilla con menos parámetros y el menor valor de $J$ entre todos los
+modelos evaluados, y ese resultado se mantiene cuando el árbol parte de otras dos
+particiones base, lo que indica que en los días laborables hay interacción local
+que ninguna rejilla de $8 \times 4$ captura. En el periodo feriado, en cambio, el
+árbol pierde frente a la rejilla cuando parte de la partición de \ac{ST-CC} y
+empata cuando parte de una partición mejor, de modo que su ventaja depende de la
+calidad de la partición que refina. Los cortes del árbol resumido son estables,
+con tres cuartas partes de las hojas producidas por un corte presentes en al menos la mitad de las
+ejecuciones con otras particiones de partida, y se replican, ya que en los 23
+cortes de filas el grupo con mayor cuota en noviembre la conserva en el resto del
+año. Su lectura revela diferencias de horario entre zonas de volumen parecido que
+la rejilla de \ac{ST-CC} mezcla, como el desfase entre las llegadas de la mañana y
+de la tarde, la llegada temprana a las oficinas de Midtown Center y, en el periodo
+feriado, la separación entre las zonas de ocio nocturno y las residenciales.
+
+En conjunto, los resultados permiten concluir que el objetivo general se cumple
+en lo esencial. AST-CC detecta patrones espacio-temporales locales que la
+rejilla regular no captura, decide cada refinamiento con un criterio coherente
+con la función objetivo de \ac{ST-CC}, distingue la heterogeneidad real de la
+que produce la variabilidad entre días y entrega hojas que se leen directamente
+como grupos de regiones y de horarios. La conclusión tiene dos matices que la
+tesis no oculta. El primero es que el método no sustituye a una buena partición
+de partida, sino que la mejora, y el segundo es que su ventaja frente a una
+rejilla global más fina es clara cuando la estructura es local, como en los días
+laborables, y desaparece cuando la partición base es pobre, como en el feriado.
+
+% ---------------------------------------------------------------------
+\section{Problemas encontrados}\label{sec:conc-problemas}
+
+El primer problema fue de orden estadístico y resultó ser el central de la
+tesis. La lectura de la I-divergencia como verosimilitud de Poisson sugería usar
+esa distribución como nula, pero los conteos diarios tienen una varianza entre
+días de 3.2 veces la media en el periodo laborable y de 17.1 en el feriado, de
+modo que una prueba con nula de Poisson rechaza en casi todos los bloques aunque
+no haya ningún patrón. Las alternativas paramétricas probadas, con una dispersión
+constante o con una función de varianza de ley de potencia, reducían el error
+pero seguían rechazando de más en muchos bloques, porque no reproducen las
+desviaciones correlacionadas entre las celdas de un mismo bloque, y la solución fue construir la nula con un \emph{bootstrap} de los días
+observados con una corrección de su escala. Un intento posterior de estratificar
+ese \emph{bootstrap} por tipo de día en el periodo feriado empeoró la
+calibración, con un error medio de 0.112 frente a 0.045, y se descartó.
+
+El segundo grupo de problemas apareció al auditar el propio código. La nula era
+liberal en las celdas con muy pocos viajes, lo que se corrigió sorteando como
+Poisson las celdas con media diaria menor que 0.5 y obligó a regenerar todos los
+resultados. La primera comparación con las rejillas optimizaba estas con un
+criterio y las evaluaba con otro, el de las hojas del árbol, lo que favorecía a
+AST-CC, y se corrigió optimizando las rejillas directamente para el mismo modelo.
+También la regla de elección entre cortes cambió durante el trabajo, ya que la
+versión inicial elegía el corte antes de compararlo con $\delta$ y dejaba bloques
+sin refinar aunque otro corte sí alcanzara el umbral. Por último, cada programa
+usaba su propia semilla, y los pocos cortes cercanos al umbral cambiaban entre
+programas, lo que hacía incomparables las figuras y las tablas hasta que se fijó
+una semilla común.
+
+El tercer problema fue el costo de cómputo. Cada prueba requiere repetir la
+búsqueda del mejor corte en hasta 20\,000 réplicas, y el número de cortes de
+filas posibles crece exponencialmente con el número de filas del bloque, de modo que se limitó a bloques de 14
+filas y se recurrió a un 2-medias por encima de ese tamaño. La reorganización de
+los cálculos redujo el ajuste del árbol sobre los datos reales de 7.3 a 1.1
+minutos, lo que hizo posibles los análisis de estabilidad y de sensibilidad, que
+exigen ajustar el árbol decenas de veces. Aun así, los bloques más pequeños
+reciben un nivel de significancia menor que el menor p-valor alcanzable con ese
+número de réplicas y quedan como hojas que el método no puede probar.
+
+% ---------------------------------------------------------------------
+\section{Recomendaciones}\label{sec:conc-recomendaciones}
+
+La experiencia de esta tesis deja varias recomendaciones para quien aplique
+pruebas de hipótesis a matrices de conteos espacio-temporales. La primera es
+medir la variabilidad entre días antes de elegir la nula, ya que con datos de
+movilidad la sobredispersión es la norma y una nula de Poisson convierte en
+significativa cualquier diferencia. La segunda es calibrar cada prueba sobre datos
+nulos que reproduzcan esa variabilidad, incluida la búsqueda del mejor corte,
+porque los errores de calibración de este trabajo solo se detectaron de esa
+manera. La tercera es separar la significancia del tamaño de efecto, ya que con
+millones de observaciones la primera no basta para decidir qué estructura merece
+describirse. La cuarta es comparar siempre con una alternativa global optimizada
+para el mismo criterio y con un número parecido de parámetros, porque una
+comparación con la partición de partida, o con una rejilla optimizada para otro
+criterio, exagera el valor del refinamiento local. Por último, conviene revisar
+la estabilidad de cada hoja frente a la partición de partida y su replicación en
+otros periodos antes de interpretarla, ya que una hoja significativa con soporte
+bajo describe a veces una diferencia real que el árbol solo encuentra con una
+partición particular.
+
+% ---------------------------------------------------------------------
+\section{Trabajos futuros}\label{sec:conc-futuros}
+
+La siguiente etapa de la tesis completará la evaluación sobre datos reales en
+tres frentes. El primero es ajustar el árbol con otros meses de 2017 y comprobar
+si se obtienen los mismos cortes, ya que hasta ahora noviembre es el único mes de
+ajuste y los demás solo se usaron para validar. El segundo es contrastar la
+lectura de las hojas con información sobre el uso del suelo y el empleo de cada
+zona, porque las etiquetas de oficinas, residencias u ocio se apoyan por ahora
+en los nombres de las zonas. El tercero es ampliar los escenarios sintéticos con
+una variabilidad entre días como la del periodo feriado y con una rejilla global
+más fina como verdad, que son los dos casos que la calibración actual no cubre.
+
+Más allá de esa etapa quedan varias extensiones del método que se consideraron
+durante el diseño (Sección~\ref{sec:prop-limitaciones}). El control jerárquico de
+la tasa de falsos descubrimientos \citep{Yekutieli2008} sería más permisivo que
+el control del FWER y permitiría detectar patrones más débiles. La división de
+los días en dos mitades, una para estimar la partición y los cortes y otra para
+probarlos, en la línea de la división de conteos de \citet{Neufeld2024cs},
+daría una garantía exacta de control del error a cambio de potencia, y antes
+habría que comprobar que la mitad de los días basta para estimar la partición.
+Un paso posterior de fusión de hojas vecinas permitiría recuperar los patrones que
+cruzan la frontera entre bloques base, que la restricción guillotina obliga a
+describir como hojas separadas, y la restricción de los cortes de columnas a
+intervalos consecutivos daría árboles más fáciles de leer a costa de no capturar
+horarios no contiguos. Finalmente, el método no depende de los taxis, y aplicarlo
+a otras matrices de conteos, como los pares de origen y destino, otros medios de
+transporte u otras ciudades, permitiría comprobar si sus ventajas se mantienen
+fuera del caso de estudio de \citet{Liu2021}.
