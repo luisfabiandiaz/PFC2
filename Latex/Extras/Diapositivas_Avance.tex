@@ -1,8 +1,8 @@
 % =====================================================================
-% Diapositivas - Exposición del Avance de Tesis (PFC II), 10 minutos con preguntas
+% Diapositivas - Exposición del Borrador de Tesis (PFC II): 10 min de exposición y 5 de preguntas
 % Extensión de ST-CC con refinamiento jerárquico por bloques
 % Compilar con: latexmk -pdf Diapositivas_Avance.tex
-% Énfasis pedido en las pautas: objetivo, propuesta, resultados e implementación.
+% Contenido pedido: objetivos general y específicos, propuesta y resultados (con mayor énfasis).
 % =====================================================================
 \documentclass[aspectratio=169,10pt,t]{beamer}
 
@@ -60,7 +60,7 @@
 
 \setbeamertemplate{footline}{%
   \begin{beamercolorbox}[wd=\paperwidth,ht=3.4ex,dp=1.4ex,leftskip=1.1cm,rightskip=1.1cm]{footline}
-    \scriptsize L. F. Diaz Alvizuri \enspace\textbar\enspace Avance de Tesis \enspace\textbar\enspace UCSP
+    \scriptsize L. F. Diaz Alvizuri \enspace\textbar\enspace Borrador de Tesis \enspace\textbar\enspace UCSP
     \hfill\insertframenumber
   \end{beamercolorbox}}
 
@@ -136,6 +136,24 @@
   \node[anchor=west,font=\scriptsize] at (#3+0.01,-#1*1.7-0.35) {#3};
   \node[anchor=west,font=\scriptsize] at (#4+0.01,-#1*1.7-1.15) {#4};}
 
+
+% Etapa de un pipeline: x, estilo del encabezado, título, programa, dato producido, significado
+\newcommand{\etapa}[6]{%
+  \node[cab,cab#2] (c#1) at (#1*2.78,0) {#3\\[-0.2ex]{\tiny\mdseries #4}};
+  \node[dato,dato#2] (d#1) at (#1*2.78,-1.35) {#5};
+  \node[sig] (s#1) at (#1*2.78,-2.05) {#6};}
+
+\tikzset{
+  cab/.style={rounded corners=3pt,align=center,font=\scriptsize\bfseries,text width=2.4cm,
+              minimum height=0.95cm,fill=ucspblue,text=white,draw=ucspblue},
+  dato/.style={rounded corners=2pt,align=center,font=\scriptsize,text width=2.4cm,
+               minimum height=1.0cm,fill=ucspblue!7,draw=ucspblue!60},
+  sig/.style={align=left,font=\scriptsize,text width=2.5cm,anchor=north,text=black!85},
+  cabx/.style={}, datox/.style={},
+  cabigual/.style={fill=black!45,draw=black!45}, datoigual/.style={fill=black!6,draw=black!35},
+  cabnuevo/.style={fill=acc,draw=acc}, datonuevo/.style={fill=acc!13,draw=acc},
+  flecha/.style={-{Stealth[length=2mm]},thick,ucspblue!70}}
+
 % ---------------------------------------------------------------------
 \title{Extensión de ST-CC con refinamiento jerárquico por bloques para la detección de patrones espacio-temporales locales}
 \author{Luis Fabian Diaz Alvizuri}
@@ -144,7 +162,7 @@
 \begin{document}
 
 % ---------------------------------------------------------------------
-% 1. Portada
+% Portada
 % ---------------------------------------------------------------------
 \begin{frame}[plain]
   \begin{tikzpicture}[remember picture,overlay]
@@ -154,7 +172,7 @@
     \node[anchor=north east,align=right,font=\scriptsize\bfseries,text=ucspblue] at ([xshift=-1.1cm,yshift=-0.9cm]current page.north east)
       {FACULTAD DE INGENIERÍA Y COMPUTACIÓN\\ESCUELA PROFESIONAL DE CIENCIA DE LA COMPUTACIÓN};
     \node[anchor=west,font=\small\bfseries,text=acc] at ([xshift=1.1cm,yshift=0.6cm]current page.west)
-      {AVANCE DE TESIS \textperiodcentered\ PROYECTO DE FIN DE CARRERA II};
+      {BORRADOR DE TESIS \textperiodcentered\ PROYECTO DE FIN DE CARRERA II};
     \node[anchor=north west,text width=13.6cm,font=\Large\bfseries,text=ucspblue,inner sep=0] at ([xshift=1.1cm,yshift=0.25cm]current page.west)
       {\hyphenpenalty=10000 Extensión de ST-CC con refinamiento jerárquico por bloques para la detección de patrones espacio-temporales locales\par};
     \node[anchor=west,text=white,font=\normalsize,align=left] at ([xshift=1.1cm,yshift=1.35cm]current page.south west)
@@ -166,7 +184,7 @@
 \end{frame}
 
 % =====================================================================
-% PROBLEMA Y OBJETIVO
+% PROBLEMA Y OBJETIVOS
 % =====================================================================
 \begin{frame}{Problema: un detalle local obliga a refinar toda la rejilla}
   \begin{columns}[c]
@@ -202,12 +220,12 @@
   \small
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{9.6cm}>{\centering\arraybackslash}p{2.6cm}@{}}
     \toprule
-    & Objetivo específico & Estado \\
+    & Objetivos específicos & Estado \\
     \midrule
-    \textbf{OE1} & Árbol de bloques anidados desde \BBAC, con un criterio coherente con la función objetivo de \STCC & {\color{okgreen}cumplido} \\
-    \textbf{OE2} & Regla de decisión y parada: prueba por bloque, cortes admisibles, calibración, multiplicidad y $\delta$ & {\color{okgreen}cumplido} \\
-    \textbf{OE3} & Implementación y evaluación de calibración y potencia con datos sintéticos y nulos & {\color{okgreen}cumplido} \\
-    \textbf{OE4} & Aplicación a los taxis de Manhattan frente a \STCC\ y rejillas globales & {\color{acc}80\,\%} \\
+    \textbf{OE1} & Formular el refinamiento como un árbol de bloques anidados desde \BBAC, con un criterio coherente con la función objetivo de \STCC & {\color{okgreen}cumplido} \\
+    \textbf{OE2} & Diseñar la regla de decisión y de parada: prueba por bloque, cortes admisibles, calibración, multiplicidad y tamaño de efecto $\delta$ & {\color{okgreen}cumplido} \\
+    \textbf{OE3} & Implementar el método y evaluar su calibración y potencia con datos sintéticos y nulos & {\color{okgreen}cumplido} \\
+    \textbf{OE4} & Aplicarlo a los taxis de Manhattan y compararlo con \STCC\ y con rejillas globales & {\color{acc}80\,\%} \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -215,34 +233,86 @@
 % =====================================================================
 % PROPUESTA
 % =====================================================================
+\begin{frame}{Pipeline del código original: ST-CC \cite{Liu2021}}
+  \centering
+  \begin{tikzpicture}
+    \etapa{0}{x}{1. Datos TLC}{ST-CC/00, 01}%
+      {viajes de taxis amarillos y verdes, nov.~2017}%
+      {Cada registro es un viaje: \alert{zona de destino} y \alert{hora de llegada}. Se filtran las 66 zonas de Manhattan.}
+    \etapa{1}{x}{2. Matriz}{ST-CC/01}%
+      {$Z$: $66\times12$\\viajes \alert{promedio por día}}%
+      {Llegadas a cada zona en cada franja de 2\,h. Se promedian los $D$ días (12 laborables, 9 feriados) y su variabilidad se pierde.}
+    \etapa{2}{x}{3. Co-agrupamiento}{\BBAC, 200 inicios}%
+      {$\rho$: 66 etiquetas\\$\tau$: 12 etiquetas}%
+      {Grupo de cada zona y de cada franja, con $K_R\times K_T$ fijos ($8\times4$ laborable, $6\times4$ feriado).}
+    \etapa{3}{x}{4. Tablero}{bloques $\rho\times\tau$}%
+      {32 (24) bloques\\un valor por bloque}%
+      {Actividad media de cada grupo de zonas en cada grupo de horas. La interacción \alert{dentro} del bloque se descarta.}
+    \etapa{4}{x}{5. K-means}{ST-CC/04, $K=4$}%
+      {estado por bloque\\VL, L, M o H}%
+      {Nivel de actividad con la media y la desviación de cada bloque. Reagrupa bloques, pero \alert{no los subdivide}.}
+    \foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[flecha] (d\i) -- (d\j);}
+  \end{tikzpicture}
+  \vspace{0.4ex}
+  \begin{alertblock}{Lo que falta}
+    \footnotesize La salida es una rejilla global de $K_R\times K_T$ bloques. Si dentro de un bloque unas zonas
+    llegan a las 8\,h y otras a las 17\,h, ese contraste desaparece, y no hay un criterio que diga
+    si conviene dividir ese bloque ni cuándo dejar de dividir.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Pipeline de la mejora: AST-CC}
+  \centering
+  \begin{tikzpicture}
+    \etapa{0}{igual}{1. Datos TLC}{igual que ST-CC}%
+      {viajes de taxis, nov.~2017\\(y resto de 2017)}%
+      {Los mismos viajes. El resto de 2017 se reserva para validar fuera de la muestra.}
+    \etapa{1}{nuevo}{2. Tensor diario}{Calibracion/01}%
+      {$X$: $D\times66\times12$\\$O=\sum_d X_d$}%
+      {Conteos de \alert{cada día por separado}. Conserva la variabilidad entre días que la prueba necesita.}
+    \etapa{2}{igual}{3. Partición base}{salida de ST-CC}%
+      {$\rho$, $\tau$\\32 (24) bloques}%
+      {El tablero de \STCC\ es el punto de partida, no el resultado final.}
+    \etapa{3}{nuevo}{4. Árbol AST-CC}{astcc/arbol.py}%
+      {árbol de cortes\\$G^2$, p-valor, $\tilde g$}%
+      {En cada bloque se prueba si hay interacción y se corta en filas o en columnas solo si el corte es \alert{significativo y relevante} ($\ge\delta$).}
+    \etapa{4}{nuevo}{5. Hojas y validación}{AST-CC/05, 06, 10}%
+      {45 (39) hojas\\$D_I$, $J$, soporte}%
+      {Cada hoja es un grupo de zonas $\times$ un grupo de horas. Se mide el ajuste, la estabilidad y si los cortes se repiten en 2017.}
+    \foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[flecha] (d\i) -- (d\j);}
+    \node[font=\tiny,text=acc,anchor=south] at (c3.north) {núcleo de la propuesta};
+  \end{tikzpicture}
+  \vspace{0.2ex}
+  \begin{columns}[T]
+    \column{0.62\textwidth}
+    \scriptsize
+    \tikz\fill[acc!15,draw=acc] (0,0) rectangle (0.3,0.2); \ etapa nueva \quad
+    \tikz\fill[black!8,draw=black!35] (0,0) rectangle (0.3,0.2); \ etapa reutilizada de \STCC\\[0.5ex]
+    En la etapa 4, cada prueba usa un \alert{bootstrap de días} con hasta 20\,000 réplicas, corrige la búsqueda
+    del mejor corte (min-P) y reparte el nivel $\alpha$ a lo largo del árbol.
+    \column{0.34\textwidth}
+    \scriptsize
+    Python, biblioteca \texttt{astcc} de 1\,181 líneas, 24 programas y \alert{87 pruebas automáticas}.
+    El árbol se ajusta en 1.1 min.
+  \end{columns}
+\end{frame}
+
 \begin{frame}{AST-CC: refinar mientras haya heterogeneidad detectable y relevante}
   \begin{columns}[c]
-    \column{0.62\textwidth}
+    \column{0.58\textwidth}
     \centering
-    \matriz{1}{0.22cm}\hspace{0.4cm}\matriz{2}{0.22cm}\\[0.4ex]
+    \matriz{1}{0.21cm}\hspace{0.4cm}\matriz{2}{0.21cm}\\[0.4ex]
     {\scriptsize (a) Partición base (\STCC) \hspace{0.8cm} (b) Teselación refinada (\ASTCC)}
-    \column{0.36\textwidth}
+    \column{0.40\textwidth}
     \begin{alertblock}{Idea central}
       \footnotesize Con conteos, la I-divergencia de \BBAC\ es proporcional a la devianza de Poisson.
       Lo que \STCC\ no modela es la interacción \alert{dentro} de cada bloque, $G^2_B$, y un corte
       la reparte \alert{exactamente}:
       \[ G^2_B=G^2_{B,s}+\sum_{C\in\text{hijos}}G^2_C \]
-      La ganancia de un corte es una razón de verosimilitudes.
+      La ganancia de un corte es una razón de verosimilitudes, de modo que refinar y agrupar
+      optimizan la \alert{misma cantidad} a escalas distintas.
     \end{alertblock}
   \end{columns}
-  \vspace{1.0ex}
-  \centering
-  \begin{tikzpicture}[
-      node distance=0.5cm,
-      etapa/.style={draw=ucspblue,rounded corners=3pt,fill=ucspblue!7,align=center,font=\scriptsize,
-                    minimum height=0.95cm,text width=2.9cm},
-      >={Stealth[length=2mm]}]
-    \node[etapa] (e1) {\textbf{1. Matriz}\\conteos $O$ y días $X_1,\dots,X_D$};
-    \node[etapa,right=of e1] (e2) {\textbf{2. Partición base}\\\BBAC\ con $K_R$, $K_T$};
-    \node[etapa,right=of e2,fill=acc!12,draw=acc] (e3) {\textbf{3. Refinamiento}\\pruebas de hipótesis por bloque};
-    \node[etapa,right=of e3] (e4) {\textbf{4. Resumen}\\hojas, soporte y replicación};
-    \draw[->] (e1) -- (e2); \draw[->] (e2) -- (e3); \draw[->] (e3) -- (e4);
-  \end{tikzpicture}
 \end{frame}
 
 \begin{frame}{Regla de decisión para cada bloque}
@@ -280,7 +350,7 @@
   Entre admisibles decide $z=(G^2_{B,s}-\nu)/\sqrt{2\nu}$, que prefiere la ganancia lograda con menos parámetros.}
 \end{frame}
 
-\begin{frame}{Calibración, multiplicidad y parada}
+\begin{frame}{Calibración de las pruebas con la variabilidad real}
   \begin{columns}[T]
     \column{0.50\textwidth}
     \small
@@ -315,58 +385,12 @@
 \end{frame}
 
 % =====================================================================
-% IMPLEMENTACIÓN
-% =====================================================================
-\begin{frame}{Implementación}
-  \centering
-  \begin{tikzpicture}[
-      node distance=0.35cm and 0.45cm,
-      mod/.style={draw=ucspblue,rounded corners=3pt,fill=ucspblue!7,align=center,font=\scriptsize,
-                  minimum height=0.9cm,text width=2.5cm},
-      core/.style={mod,draw=acc,fill=acc!12},
-      dat/.style={mod,fill=black!5,draw=black!40},
-      >={Stealth[length=2mm]}]
-    \node[dat] (tlc) {\textbf{Datos TLC}\\nov. 2017 y resto del año (parquet)};
-    \node[mod,right=of tlc] (mat) {\textbf{Matriz y días}\\$66\times12$ y $D\times66\times12$};
-    \node[mod,right=of mat] (bbac) {\textbf{bbac.py}\\\BBAC\ (C2, C5)\\rejilla óptima C6};
-    \node[core,right=of bbac] (arbol) {\textbf{arbol.py}\\clase \texttt{ASTCC}\\recursión por bloque};
-    \node[mod,below=0.7cm of arbol] (est) {\textbf{estadisticos.py}\\$G^2$, información\\mutua, p-valor};
-    \node[mod,left=of est] (nulas) {\textbf{nulas.py}\\bootstrap de días\\Poisson y Taylor};
-    \node[mod,left=of nulas] (cortes) {\textbf{cortes.py}\\mejor corte exacto\\o 2-medias};
-    \node[dat,above=0.5cm of arbol] (res) {\textbf{Resultados}\\árboles, tablas y figuras};
-    \draw[->] (tlc) -- (mat); \draw[->] (mat) -- (bbac); \draw[->] (bbac) -- (arbol);
-    \draw[->] (arbol) -- (res);
-    \draw[<->] (arbol.south) -- (cortes.north);
-    \draw[<->] (arbol.south) -- (nulas.north);
-    \draw[<->] (arbol.south) -- (est.north);
-  \end{tikzpicture}
-  \vspace{1.2ex}
-  \begin{columns}[T]
-    \column{0.48\textwidth}
-    \small
-    \begin{itemize}
-      \setlength{\itemsep}{0.5ex}
-      \item Python con NumPy y SciPy; biblioteca \texttt{astcc} de 1\,181 líneas.
-      \item 24 programas numerados: reproducción de \STCC, verificación teórica, calibración y
-            experimentos de AST-CC.
-    \end{itemize}
-    \column{0.48\textwidth}
-    \small
-    \begin{itemize}
-      \setlength{\itemsep}{0.5ex}
-      \item \alert{87 pruebas automáticas} y 54 identidades del marco teórico verificadas numéricamente.
-      \item Ajuste del árbol sobre los datos reales en 1.1 min, con hasta 20\,000 réplicas por prueba.
-    \end{itemize}
-  \end{columns}
-\end{frame}
-
-% =====================================================================
 % RESULTADOS
 % =====================================================================
-\begin{frame}{Resultados con datos sintéticos (verdad conocida)}
+\begin{frame}{Resultados sintéticos (1): control de falsos cortes y potencia}
   \begin{columns}[T]
-    \column{0.49\textwidth}
-    \begin{block}{Calibración: FWER con 200 réplicas sin patrones}
+    \column{0.46\textwidth}
+    \begin{block}{FWER con 200 réplicas sin patrones ($\delta=0$)}
       \footnotesize\centering
       \begin{tabular}{@{}lcc@{}}
         \toprule
@@ -376,26 +400,70 @@
         Realista  & \color{badred}1.000 (13 cortes) & \color{okgreen}0.005 \\
         Fuerte    & \color{badred}1.000 (26 cortes) & \color{okgreen}0.030 \\
         \bottomrule
-      \end{tabular}
+      \end{tabular}\\[0.6ex]
+      \raggedright\scriptsize Con la nula de Poisson \alert{todas} las réplicas tienen cortes espurios. Con el
+      bootstrap, el FWER queda bajo el nivel 0.05.
     \end{block}
-    \begin{block}{Potencia (escenario realista)}
-      \footnotesize Detecta el 54\,\% de los patrones con $I=0.0007$, el 94\,\% con $0.0019$ y casi todos
-      desde $0.0035$. Nunca refina un bloque sin patrón en más del 2\,\% de las réplicas.
-    \end{block}
-    \column{0.49\textwidth}
-    \begin{block}{Reparación de una base mala}
-      \footnotesize Si la partición base agrupa por volumen, como la de \STCC, el árbol elimina el
-      \alert{99.6\,\%} del exceso de divergencia respecto de la verdad (KL de 21.49 a 0.59).
-    \end{block}
-    \begin{block}{Frente a rejillas globales optimizadas}
-      \footnotesize En cinco escenarios con estructura local (simple, tablero, anidado), el árbol queda más
-      cerca de la verdad en el \alert{100\,\%} de las réplicas, con 2 a 4 parámetros más que la base
-      frente a al menos 14 de la rejilla.
+    \column{0.52\textwidth}
+    \begin{block}{Potencia: patrón local plantado (60 réplicas)}
+      \footnotesize\centering
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        Factor $f$ & $I_{\mathrm{pob}}$ & $\delta=0.00025$ & $\delta=0.005$ & ARI \\
+        \midrule
+        1.1  & 0.0002 & 0.04 & 0.00 & 0.81 \\
+        1.2  & 0.0007 & 0.54 & 0.00 & 0.94 \\
+        1.35 & 0.0019 & \alert{0.94} & 0.00 & 0.99 \\
+        1.5  & 0.0035 & \alert{0.98} & 0.11 & 0.98 \\
+        2.0  & 0.0092 & \alert{1.00} & 0.90 & 1.00 \\
+        \bottomrule
+      \end{tabular}\\[0.6ex]
+      \raggedright\scriptsize Proporción de patrones detectados. El ARI mide cuánto se parecen las hojas al
+      patrón verdadero. Ningún bloque sin patrón se refinó en más del 2\,\% de las réplicas.
     \end{block}
   \end{columns}
 \end{frame}
 
-\begin{frame}{AST-CC sobre los taxis de Manhattan (noviembre de 2017)}
+\begin{frame}{Resultados sintéticos (2): reparación de la base y rejillas globales}
+  \begin{columns}[T]
+    \column{0.40\textwidth}
+    \begin{block}{Base que agrupa mal (40 réplicas)}
+      \footnotesize\centering
+      \begin{tabular}{@{}lc@{}}
+        \toprule
+        Partición & KL a la verdad \\
+        \midrule
+        Verdadera                & 0.51 \\
+        \BBAC\ C2, sin cortes    & 21.49 \\
+        \BBAC\ C2 + \alert{AST-CC} & \alert{0.59} \\
+        \bottomrule
+      \end{tabular}\\[0.6ex]
+      \raggedright\scriptsize Milésimas de nat por viaje. Una base que agrupa por volumen, como la de \STCC,
+      queda 40 veces peor que la verdadera. El árbol elimina el \alert{99.6\,\%} del exceso.
+    \end{block}
+    \column{0.58\textwidth}
+    \begin{block}{Frente a rejillas globales optimizadas (100 réplicas)}
+      \footnotesize\centering
+      \setlength{\tabcolsep}{3.5pt}
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Patrón & Base & \ASTCC\ ($k$, $D_I$) & Rejilla ($k$, $D_I$) & Gana \\
+        \midrule
+        Simple, $f=1.25$ & 2\,448 & 331, \alert{2\,181} & 342, 2\,448 & 100\,\% \\
+        Simple, $f=1.5$  & 2\,654 & 331, \alert{1\,945} & 344, 2\,218 & 100\,\% \\
+        Simple, $f=2$    & 4\,275 & 331, \alert{2\,006} & 344, 2\,268 & 100\,\% \\
+        Tablero          & 3\,875 & 330, \alert{2\,063} & 342, 2\,335 & 100\,\% \\
+        Anidado          & 3\,497 & 332, \alert{2\,099} & 344, 2\,380 & 100\,\% \\
+        \bottomrule
+      \end{tabular}\\[0.6ex]
+      \raggedright\scriptsize $D_I$ a la verdad (nats). El árbol añade 2 a 4 parámetros a los 328 de la base;
+      la rejilla necesita al menos 14 y queda más lejos en \alert{todas} las réplicas.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Datos reales: AST-CC sobre los taxis de Manhattan (noviembre de 2017)}
   \begin{columns}[c]
     \column{0.42\textwidth}
     \centering
@@ -416,11 +484,32 @@
     \vspace{1ex}
     \begin{itemize}
       \setlength{\itemsep}{0.6ex}
-      \item (iii) es la interacción que \STCC\ deja \alert{dentro} de sus bloques.
-      \item Fuera de la muestra, en los otros once meses, la pérdida baja de 10.80 a 3.96 (laborable)
-            y de 26.67 a 10.55 (feriado) milésimas de nat por viaje.
+      \item (iii) es la interacción que \STCC\ deja \alert{dentro} de sus bloques: 25\,703 nats en días
+            laborables y 43\,011 en el feriado.
+      \item El árbol completo deja 1\,045 y 4\,008 nats.
       \item Izquierda: árbol resumido laborable; las líneas rojas son los cortes y los números,
             el soporte de cada hoja.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Qué revela el árbol que ST-CC promedia}
+  \begin{columns}[c]
+    \column{0.60\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../../Implementaciones/Resultados/AST-CC/figuras/antes_despues_weekday.png}\\
+    {\scriptsize Estados de actividad: tablero de \STCC\ (izq.) frente a las 45 hojas de \ASTCC\ (der.)}
+    \column{0.38\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \setlength{\itemsep}{0.8ex}
+      \item Solo 3 de los 10 bloques refinados tienen hojas de estados distintos: el árbol separa \alert{horarios}, no volúmenes.
+      \item \alert{Desfase laboral.} En un bloque de 13 zonas de volumen parecido, unas reciben el 29.2\,\% de sus
+            llegadas diurnas entre 16 y 18\,h y otras tienen su pico entre 8 y 10\,h.
+      \item \alert{Llegada temprana.} Midtown Center recibe el 52.6\,\% de sus llegadas nocturnas entre 4 y
+            6\,h, frente al 31.8\,\% de Midtown East y el Upper East Side.
+      \item \alert{Feriado.} Las zonas de ocio nocturno reciben el 61\,\% de madrugada, frente al 24\,\%
+            de las residenciales.
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -430,7 +519,7 @@
     \column{0.50\textwidth}
     \centering
     \includegraphics[width=\linewidth]{../../Implementaciones/Resultados/AST-CC/comparacion_weekday.png}\\
-    {\scriptsize Divergencia frente a número de parámetros, laborable}
+    {\scriptsize Divergencia frente a número de parámetros, días laborables}
     \column{0.48\textwidth}
     \footnotesize
     \setlength{\tabcolsep}{3pt}
@@ -456,12 +545,33 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Estabilidad, replicación e interpretación}
+\begin{frame}{Validación: fuera de la muestra, estabilidad y replicación en 2017}
   \begin{columns}[T]
-    \column{0.48\textwidth}
+    \column{0.54\textwidth}
+    \begin{block}{Pérdida en los otros 11 meses de 2017}
+      \footnotesize\centering
+      \setlength{\tabcolsep}{3.5pt}
+      \begin{tabular}{@{}llrrc@{}}
+        \toprule
+        Periodo & Modelo & $k$ & Pérdida & Replicación \\
+        \midrule
+        Laborable & \STCC\ (sin cortes)       & 328 & 10.80 & -- \\
+                  & \ASTCC, $\delta=0.00025$  & 501 & \alert{3.96} & 96\,\% \\
+                  & saturado                  & 792 & 3.77 & -- \\
+        \midrule
+        Feriado   & \STCC\ (sin cortes)       & 312 & 26.67 & -- \\
+                  & \ASTCC, $\delta=0.00025$  & 424 & \alert{10.55} & 98\,\% \\
+                  & saturado                  & 792 & 9.11 & -- \\
+        \bottomrule
+      \end{tabular}\\[0.6ex]
+      \raggedright\scriptsize Milésimas de nat por viaje. El árbol, ajustado solo con noviembre, recorre casi
+      toda la distancia entre \STCC\ y el modelo saturado.
+    \end{block}
+    \column{0.44\textwidth}
     \begin{block}{¿Son estables y se repiten?}
       \footnotesize
       \begin{itemize}
+        \setlength{\itemsep}{0.6ex}
         \item El 74\,\% de las hojas producidas por un corte reaparece en al menos la mitad de 20 ejecuciones
               con otras particiones de partida.
         \item En los \alert{23 de 23} cortes de filas, el grupo con mayor cuota en noviembre la conserva
@@ -470,25 +580,13 @@
               114\,\% de su valor.
       \end{itemize}
     \end{block}
-    \column{0.50\textwidth}
-    \begin{block}{Patrones que \STCC\ promedia}
-      \footnotesize
-      \begin{itemize}
-        \item \alert{Desfase laboral.} Zonas de volumen parecido difieren en su pico: 29.2\,\% de las
-              llegadas diurnas entre 16 y 18 h en unas frente a un máximo entre 8 y 10 h en otras.
-        \item \alert{Llegada temprana a oficinas.} Midtown Center recibe el 52.6\,\% de sus llegadas
-              nocturnas entre 4 y 6 h, frente al 31.8\,\% de Midtown East y el Upper East Side.
-        \item \alert{Feriado.} Las zonas de ocio nocturno (East Village, Times Square) reciben el
-              61\,\% de madrugada, frente al 24\,\% de las residenciales.
-      \end{itemize}
-    \end{block}
   \end{columns}
 \end{frame}
 
 % =====================================================================
 % CIERRE
 % =====================================================================
-\begin{frame}{Conclusiones preliminares y trabajo pendiente}
+\begin{frame}{Conclusiones y trabajo pendiente}
   \begin{columns}[T]
     \column{0.54\textwidth}
     \begin{block}{Conclusiones}
@@ -499,7 +597,8 @@
               distintas.
         \item Sin el bootstrap de días y el min-P, el método produce refinamientos espurios. Con ellos,
               el FWER no superó 0.03.
-        \item Con estructura local, el árbol supera a rejillas globales más finas con menos parámetros.
+        \item Con estructura local, el árbol supera a rejillas globales más finas con menos parámetros, y sus
+              cortes se replican en el resto de 2017.
         \item \alert{Matiz:} no sustituye a una buena partición base, sino que la mejora.
       \end{itemize}
     \end{block}
