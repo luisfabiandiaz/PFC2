@@ -90,6 +90,18 @@
     {\footnotesize #3}\par
   \end{minipage}}
 
+% Panel "cómo leerlo": [ancho]{texto}
+\newcommand{\leer}[2][\linewidth]{%
+  \tikz\node[fill=ucspblue!6,rounded corners=5pt,inner sep=5pt,text width=\dimexpr#1-10pt\relax,
+             align=left,font=\scriptsize]{{\color{ucspblue}\bfseries Cómo leerlo.}\ #2};}
+
+% Métrica de evaluación: {nombre}{qué mide}{valor bueno}
+\newcommand{\metrica}[3]{%
+  \begin{minipage}[t]{\linewidth}
+    {\small\bfseries\color{ucspblue}#1}\hfill{\scriptsize\bfseries\color{okgreen}bueno: #3}\\[0.2ex]
+    {\scriptsize #2}
+  \end{minipage}\par\vspace{0.9ex}}
+
 % Frase destacada al pie de una lámina
 \newcommand{\remate}[1]{%
   \par\vfill
@@ -380,41 +392,67 @@
 % RESULTADOS
 % =====================================================================
 \parte{4}
-\begin{frame}{R1 \;·\; Las pruebas clásicas se engañan con datos reales}
-  \begin{columns}[c]
-    \column{0.58\textwidth}
-    \centering\scriptsize
-    {\color{softgray}Error de tipo~I al nivel 0.05 en datos nulos semirreales}\\[2.2ex]
-    \begin{tikzpicture}[x=5.6cm,y=0.5cm]
-      \barra{0}{Poisson}{0.40}{0.76}
-      \barra{1}{Cuasi-Poisson}{0.03}{0.01}
-      \barra{2}{Gamma--Poisson}{0.02}{0.06}
-      \barra{3}{\textbf{Bootstrap de días}\\(corregido)}{0.04}{0.09}
+\begin{frame}{Cómo evaluamos el método}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    {\color{acc}\bfseries\small Con datos simulados}\\
+    {\scriptsize\color{softgray} Se conoce la verdad, así que se pueden contar los aciertos y los errores.}\\[0.8ex]
+    \metrica{Error de tipo I}{De cada 100 bloques \alert{sin} patrón, en cuántos la prueba dice que hay uno.}{cerca de 0.05}
+    \metrica{FWER}{Fracción de árboles con al menos un corte falso.}{$\le$ 0.05}
+    \metrica{Potencia}{Fracción de veces que encuentra un patrón que \alert{sí} existe.}{cerca de 1}
+    \metrica{Distancia a la verdad}{Cuánto se aleja el modelo del patrón con que se generaron los datos.}{menor}
+    \column{0.48\textwidth}
+    {\color{acc}\bfseries\small Con los taxis de Manhattan}\\
+    {\scriptsize\color{softgray} No se conoce la verdad, así que se mide el ajuste y si se repite.}\\[0.8ex]
+    \metrica{Divergencia $D_I$}{Cuánto se alejan los viajes que predice el modelo de los observados, en nats.}{menor}
+    \metrica{Parámetros $k$}{Cuántos números necesita el modelo. Más $k$ ajusta mejor, pero puede copiar ruido.}{menor}
+    \metrica{Criterio $J$}{$D_I$ más un castigo por cada parámetro (tipo BIC). Equilibra ajuste y tamaño.}{menor}
+    \metrica{Fuera de la muestra}{Se ajusta con noviembre y se mide el error en los otros 11 meses de 2017.}{menor}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{R1 \;·\; Las pruebas clásicas ven patrones que no existen}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    {\color{softgray}\scriptsize ERROR DE TIPO I EN BLOQUES SIN PATRÓN (NIVEL 0.05)}\\[2.4ex]
+    \begin{tikzpicture}[x=5.0cm,y=0.5cm]
+      \barra{0}{Poisson\\{\tiny\color{softgray} varianza = media}}{0.40}{0.76}
+      \barra{1}{Cuasi-Poisson\\{\tiny\color{softgray} varianza $\times$ un factor fijo}}{0.03}{0.01}
+      \barra{2}{Gamma--Poisson\\{\tiny\color{softgray} varianza crece con la media}}{0.02}{0.06}
+      \barra{3}{\textbf{Bootstrap de días}\\{\tiny\color{softgray} remuestrea los días reales}}{0.04}{0.09}
       \draw[dashed,black!60] (0.05,0.3) -- (0.05,-6.6);
-      \node[font=\scriptsize,anchor=south west] at (0.05,0.3) {nominal 0.05};
+      \node[font=\scriptsize,anchor=south west] at (0.05,0.3) {lo permitido, 0.05};
       \fill[ucspblue] (0.25,-7.4) rectangle ++(0.03,-0.5);
       \node[anchor=west,font=\scriptsize] at (0.29,-7.65) {laborable};
       \fill[acc] (0.52,-7.4) rectangle ++(0.03,-0.5);
       \node[anchor=west,font=\scriptsize] at (0.56,-7.65) {feriado};
-    \end{tikzpicture}
-    \column{0.38\textwidth}
-    \cifra[badred]{97\,\% $\rightarrow$ 4\,\%}{de bloques nulos con un corte falso, antes y después del ajuste min-P (bloque de 13 zonas, 4\,095 cortes candidatos)}\\[3ex]
-    \cifra[ucspblue]{3.2 y 17.1}{veces la media es la varianza entre días (laborable y feriado). Poisson supone 1.}
+    \end{tikzpicture}\\[0.8ex]
+    {\tiny\color{softgray} Cuasi y Gamma-Poisson cumplen en promedio, pero fallan en bloques concretos (hasta 0.20 y 0.47).
+    El bootstrap no supone ninguna forma para la variabilidad.}
+    \column{0.42\textwidth}
+    \leer{Cada fila es una forma de simular el azar para compararlo con los datos. La barra es la fracción de
+    bloques \alert{sin} patrón en que la prueba dice que hay uno, y debe quedar en la línea de 0.05.
+    Poisson llega a 0.40 y 0.76, de 8 a 15 veces lo permitido.}\\[1.2ex]
+    \renewcommand{\cifratam}{\fontsize{16}{18}\selectfont}
+    \cifra[ucspblue]{3.2 y 17.1}{veces más varían los viajes de un día a otro de lo que supone Poisson (laborable y feriado). Por eso falla.}\\[1.2ex]
+    \cifra[badred]{97\,\% $\rightarrow$ 4\,\%}{Al elegir el mejor de 4\,095 cortes, por azar casi siempre hay uno «significativo». El ajuste min-P lo corrige.}
   \end{columns}
-  \remate{La variabilidad real hay que remuestrearla, no suponerla.}
 \end{frame}
 
-\begin{frame}{R2 \;·\; Sin falsos cortes, y detecta patrones débiles}
+\begin{frame}{R2 \;·\; No inventa cortes y encuentra patrones débiles}
   \begin{columns}[T]
-    \column{0.36\textwidth}
-    {\color{softgray}\scriptsize RÉPLICAS SIN PATRÓN QUE TERMINAN CON CORTES FALSOS (200 RÉPLICAS)}\\[2.5ex]
-    \cifra[badred]{100\,\%}{con la nula de Poisson cuando los datos tienen la variabilidad real (13 a 26 cortes espurios de media)}\\[3ex]
-    \cifra[okgreen]{$\le$ 3\,\%}{con el bootstrap de días, bajo el nivel 0.05 (FWER)}
-    \column{0.62\textwidth}
-    {\color{softgray}\scriptsize POTENCIA ANTE UN PATRÓN LOCAL PLANTADO (60 RÉPLICAS)}\\[1.5ex]
+    \column{0.37\textwidth}
+    {\color{softgray}\scriptsize 200 CIUDADES SIMULADAS SIN NINGÚN PATRÓN LOCAL}\\[1.2ex]
+    \leer{Aquí cualquier corte es un error. Se cuenta en cuántas simulaciones el árbol hizo al menos uno (FWER).
+    Lo permitido es 5\,\%.}\\[2ex]
+    \renewcommand{\cifratam}{\fontsize{19}{21}\selectfont}
+    \cifra[badred]{100\,\%}{con la prueba de Poisson, que hace de 13 a 26 cortes falsos de media}\\[1.8ex]
+    \cifra[okgreen]{$\le$ 3\,\%}{con el bootstrap de días y min-P de AST-CC}
+    \column{0.61\textwidth}
+    {\color{softgray}\scriptsize POTENCIA ANTE UN PATRÓN LOCAL PLANTADO (60 SIMULACIONES)}\\[0.6ex]
     \begin{tikzpicture}
-      \begin{axis}[limpio,width=7.6cm,height=4.6cm,xmin=1.05,xmax=2.05,ymin=0,ymax=1.08,
-          xlabel={intensidad del patrón $f$},ylabel={proporción detectada},
+      \begin{axis}[limpio,width=7.6cm,height=4.0cm,xmin=1.05,xmax=2.05,ymin=0,ymax=1.08,
+          xlabel={intensidad del patrón $f$},ylabel={fracción detectada},
           xtick={1.1,1.2,1.35,1.5,2.0},ytick={0,0.5,1},
           xticklabel style={/pgf/number format/fixed},clip=false]
         \addplot[acc,very thick,mark=*,mark size=1.8pt] coordinates
@@ -425,27 +463,31 @@
         \node[font=\scriptsize,text=ucspblue,anchor=north west] at (axis cs:1.62,0.3) {$\delta=0.005$ (resumido)};
         \node[font=\scriptsize\bfseries,text=acc,anchor=south east] at (axis cs:1.34,0.95) {0.94};
       \end{axis}
-    \end{tikzpicture}
+    \end{tikzpicture}\\[0.6ex]
+    \leer{En un cuarto del bloque los viajes se multiplican por $f$, así que $f=1.35$ es un 35\,\% más.
+    La curva es la fracción de simulaciones en que el árbol lo encontró, y más alto es mejor.
+    $\delta$ es el efecto mínimo que se considera relevante. Con $\delta$ pequeño ve patrones débiles, con $\delta$ grande solo los fuertes.}
   \end{columns}
-  \remate{Con un patrón del 35\,\% ya lo encuentra en el 94\,\% de las réplicas; $\delta$ fija la resolución.}
 \end{frame}
 
-\begin{frame}{R3 \;·\; Repara una base mala y gana a las rejillas globales}
+\begin{frame}{R3 \;·\; Repara una base mala y gana a las rejillas más finas}
   \begin{columns}[T]
-    \column{0.36\textwidth}
-    {\color{softgray}\scriptsize DIVERGENCIA A LA VERDAD, BASE QUE AGRUPA MAL}\\[1ex]
-    \begin{tikzpicture}[x=0.12cm,y=0.42cm,font=\scriptsize]
-      \foreach \y/\n/\v/\c in {0/{verdad}/0.51/ucspblue!60,1/{base mala}/21.49/badred!75,2/{base + \ASTCC}/0.59/acc}{%
+    \column{0.37\textwidth}
+    {\color{softgray}\scriptsize DISTANCIA A LA VERDAD (MENOR ES MEJOR)}\\[1.2ex]
+    \begin{tikzpicture}[x=0.11cm,y=0.42cm,font=\scriptsize]
+      \foreach \y/\n/\v/\c in {0/{partición verdadera}/0.51/ucspblue!60,1/{base mala}/21.49/badred!75,2/{base mala + \ASTCC}/0.59/acc}{%
         \node[anchor=east] at (0,-\y) {\n};
         \fill[\c] (0,-\y-0.3) rectangle (\v,-\y+0.3);
         \node[anchor=west] at (\v,-\y) {\v};}
       \draw[black!50] (0,0.5) -- (0,-2.5);
-    \end{tikzpicture}\\[2.5ex]
-    \cifra{99.6\,\%}{del exceso de error se elimina con el árbol (40 réplicas)}
-    \column{0.62\textwidth}
-    {\color{softgray}\scriptsize DIVERGENCIA A LA VERDAD (NATS), 100 RÉPLICAS POR PATRÓN}\\[1ex]
+    \end{tikzpicture}\\[1.6ex]
+    \leer{La base mala agrupa las zonas por cuántos viajes reciben y no por su horario, como hace \STCC.
+    El árbol la deja casi igual que la partición verdadera, porque elimina el \alert{99.6\,\%} del error de más.
+    El 0.51 es el mínimo posible con datos finitos.}
+    \column{0.61\textwidth}
+    {\color{softgray}\scriptsize DISTANCIA A LA VERDAD EN 5 TIPOS DE PATRÓN, 100 SIMULACIONES CADA UNO}\\[0.6ex]
     \begin{tikzpicture}
-      \begin{axis}[limpio,ybar,width=8.8cm,height=4.4cm,ymin=0,ymax=4600,
+      \begin{axis}[limpio,ybar,width=8.6cm,height=3.9cm,ymin=0,ymax=4600,
           symbolic x coords={s125,s15,s2,tab,anid},xtick=data,
           xticklabels={{simple\\$f=1.25$},{simple\\$f=1.5$},{simple\\$f=2$},tablero,anidado},
           xticklabel style={align=center},bar width=6pt,enlarge x limits=0.12,ytick={0,2000,4000},
@@ -454,52 +496,59 @@
         \addplot[fill=black!20,draw=none] coordinates {(s125,2448)(s15,2654)(s2,4275)(tab,3875)(anid,3497)};
         \addplot[fill=ucspblue,draw=none] coordinates {(s125,2448)(s15,2218)(s2,2268)(tab,2335)(anid,2380)};
         \addplot[fill=acc,draw=none] coordinates {(s125,2181)(s15,1945)(s2,2006)(tab,2063)(anid,2099)};
-        \legend{base,mejor rejilla ($k\approx343$),\ASTCC\ ($k\approx331$)}
+        \legend{sin refinar,rejilla global ($k\approx343$),\ASTCC\ ($k\approx331$)}
       \end{axis}
-    \end{tikzpicture}
+    \end{tikzpicture}\\[0.6ex]
+    \leer{La alternativa obvia es una rejilla global con más grupos en toda la matriz. Barra más baja es más cerca de la verdad.
+    $k$ es el número de parámetros. El árbol usa menos y aun así gana en el \alert{100\,\%} de las simulaciones.}
   \end{columns}
-  \remate{Con menos parámetros, el árbol queda más cerca de la verdad en el \textbf{100\,\%} de las réplicas.}
 \end{frame}
 
 \begin{frame}{R4 \;·\; Taxis de Manhattan: recupera casi todo lo que ST-CC promedia}
   \begin{columns}[c]
-    \column{0.40\textwidth}
+    \column{0.38\textwidth}
     \centering
     \includegraphics[height=0.80\textheight,width=\linewidth,keepaspectratio]{../../Implementaciones/Resultados/AST-CC/figuras/teselada_weekday.png}
-    \column{0.56\textwidth}
-    {\footnotesize Interacción que \STCC\ deja \alert{dentro} de sus bloques y que el árbol completo explica}\\[2.5ex]
+    \column{0.60\textwidth}
+    \leer{\STCC\ resume cada bloque con un solo perfil. Lo que las celdas se apartan de ese perfil es la
+    \alert{interacción local}, que \STCC\ no explica (25\,703 nats en días laborables y 43\,011 en el feriado).
+    El porcentaje es cuánta de ella explica el árbol. El resto no pasa la prueba o es menor que $\delta$.}\\[2ex]
     \begin{minipage}[t]{0.48\linewidth}
       \cifra{95.9\,\%}{días laborables\\105 hojas, 71 cortes}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.48\linewidth}
       \cifra{90.7\,\%}{feriado\\78 hojas, 52 cortes}
     \end{minipage}\par
-    \vspace{4ex}
-    {\footnotesize\color{softgray} A la izquierda, el árbol resumido de días laborables ($\delta=0.005$, 45 hojas).
-    Las líneas rojas son los cortes y los números, cuántas veces reaparece cada hoja.}
+    \vspace{2.2ex}
+    {\scriptsize\color{softgray} A la izquierda, el árbol resumido de días laborables ($\delta=0.005$, 45 hojas).
+    Cada hoja es un grupo de zonas en un grupo de horas y las líneas rojas son los cortes. El número de cada hoja es su
+    \alert{soporte}, la fracción de 20 ejecuciones con otra partición de partida en que reaparece (cerca de 1 es robusta).}
   \end{columns}
 \end{frame}
 
 \begin{frame}{R5 \;·\; Lo que el árbol revela: horarios, no volúmenes}
   \begin{columns}[c]
-    \column{0.58\textwidth}
+    \column{0.56\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{../../Implementaciones/Resultados/AST-CC/figuras/antes_despues_weekday.png}\\
-    {\scriptsize\color{softgray} Estados de actividad, tablero de \STCC\ (izq.) frente a las 45 hojas de \ASTCC\ (der.)}
-    \column{0.40\textwidth}
+    \includegraphics[width=0.86\linewidth]{../../Implementaciones/Resultados/AST-CC/figuras/antes_despues_weekday.png}\\
+    {\scriptsize\color{softgray} Estados de actividad, tablero de \STCC\ (izq.) frente a las 45 hojas de \ASTCC\ (der.)}\\[1ex]
+    \leer{Los colores son el nivel de actividad, de verde (muy bajo) a rojo (alto). En 7 de los 10 bloques que el árbol
+    dividió, las partes quedan con el \alert{mismo} color. Lo que las separa es la hora del pico, no cuántos viajes reciben.}
+    \column{0.42\textwidth}
     \renewcommand{\cifratam}{\fontsize{15}{17}\selectfont}
-    \cifra{8 h \textit{vs.} 17 h}{En 13 zonas de volumen parecido, unas tienen su pico al entrar al trabajo y otras al salir.}\\[2.2ex]
+    \cifra{8 h \textit{vs.} 17 h}{En 13 zonas con volumen parecido, unas tienen su pico al entrar al trabajo y otras al salir.}\\[2.2ex]
     \cifra{53\,\% \textit{vs.} 32\,\%}{de las llegadas nocturnas ocurren entre 4 y 6\,h en Midtown Center, frente a Midtown East y el Upper East Side.}\\[2.2ex]
-    \cifra{61\,\% \textit{vs.} 24\,\%}{de llegadas de madrugada en el feriado, zonas de ocio frente a residenciales.}
+    \cifra{61\,\% \textit{vs.} 24\,\%}{de las llegadas del feriado son de madrugada en zonas de ocio, frente a las residenciales.}
   \end{columns}
 \end{frame}
 
-\begin{frame}{R6 \;·\; Mejor ajuste por parámetro que ST-CC y que las rejillas}
+\begin{frame}{R6 \;·\; Menos error con los mismos parámetros que las rejillas}
   \begin{columns}[c]
-    \column{0.58\textwidth}
+    \column{0.56\textwidth}
     \begin{tikzpicture}
-      \begin{axis}[limpio,width=8.4cm,height=5.6cm,ymode=log,xmin=300,xmax=680,ymin=150,ymax=60000,
-          xlabel={parámetros libres $k$},ylabel={divergencia $D_I$ (nats)},
+      \begin{axis}[limpio,width=8.0cm,height=5.4cm,ymode=log,xmin=300,xmax=680,ymin=150,ymax=60000,
+          xlabel={parámetros $k$ \quad (a la izquierda, modelo más simple)},
+          ylabel={divergencia $D_I$ \quad (abajo, menos error)},
           legend style={at={(0.02,0.02)},anchor=south west,fill=white,fill opacity=0.85,text opacity=1}]
         \addplot[only marks,mark=*,mark size=1.4pt,black!30] coordinates {
           (312,9242)(328,7556)(332,6793)(342,5953)(344,6484)(360,5430)(372,4974)(378,4227)(392,3753)
@@ -511,22 +560,25 @@
         \addplot[only marks,mark=square*,mark size=2.6pt,ucspblue] coordinates {(328,25703)};
         \legend{rejillas globales,\ASTCC\ (varios $\delta$),\STCC}
         \node[pin={[pin distance=0.5cm,font=\scriptsize\bfseries,text=acc]80:{\ASTCC, $k=501$}},inner sep=0] at (axis cs:501,1045) {};
-        \node[pin={[pin distance=0.4cm,font=\scriptsize,text=softgray]-90:{$16\times6$}},inner sep=0] at (axis cs:492,1954) {};
+        \node[pin={[pin distance=0.4cm,font=\scriptsize,text=softgray]-90:{rejilla $16\times6$}},inner sep=0] at (axis cs:492,1954) {};
       \end{axis}
     \end{tikzpicture}
-    \column{0.40\textwidth}
-    \cifra{$-$47\,\%}{de divergencia frente a la mejor rejilla con menos parámetros (días laborables). Además, el menor criterio $J$ de todos los modelos}\\[3ex]
-    \cifra[ucspblue]{25\,703 $\rightarrow$ 1\,045}{nats que \STCC\ deja sin explicar, antes y después del árbol}\\[3ex]
-    {\footnotesize\color{softgray} En el feriado la ventaja depende de la base, pierde con la de \STCC\ y empata con una mejor.}
+    \column{0.42\textwidth}
+    \leer{Cada punto es un modelo ajustado a los taxis en días laborables. Lo ideal es estar \alert{abajo a la izquierda},
+    con poco error y pocos parámetros. El eje vertical es logarítmico.}\\[1.8ex]
+    \renewcommand{\cifratam}{\fontsize{18}{20}\selectfont}
+    \cifra{$-$47\,\%}{de error frente a la mejor rejilla con menos parámetros, de 1\,954 a 1\,045 nats.}\\[1.4ex]
+    \cifra[ucspblue]{menor $J$}{de todos los modelos, el mejor equilibrio entre ajuste y tamaño (4\,827 frente a 5\,013).}\\[1.2ex]
+    {\scriptsize\color{softgray} En el feriado la ventaja depende de la partición de partida.}
   \end{columns}
 \end{frame}
 
 \begin{frame}{R7 \;·\; Los cortes de noviembre se sostienen el resto de 2017}
-  \begin{columns}[c]
-    \column{0.52\textwidth}
-    {\color{softgray}\scriptsize PÉRDIDA EN LOS OTROS 11 MESES (MILÉSIMAS DE NAT POR VIAJE)}\\[1ex]
+  \begin{columns}[T]
+    \column{0.50\textwidth}
+    {\color{softgray}\scriptsize ERROR EN LOS OTROS 11 MESES (MILÉSIMAS DE NAT POR VIAJE)}\\[0.6ex]
     \begin{tikzpicture}
-      \begin{axis}[limpio,ybar=2pt,width=8.0cm,height=5.0cm,ymin=0,ymax=30,
+      \begin{axis}[limpio,ybar=2pt,width=7.4cm,height=4.4cm,ymin=0,ymax=30,
           symbolic x coords={Laborable,Feriado},xtick=data,bar width=15pt,enlarge x limits=0.45,
           nodes near coords,every node near coord/.append style={font=\tiny,
             /pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=2},
@@ -537,13 +589,15 @@
         \addplot[fill=black!25,draw=none] coordinates {(Laborable,3.77)(Feriado,9.11)};
         \legend{\STCC,\ASTCC,saturado}
       \end{axis}
-    \end{tikzpicture}
-    \column{0.44\textwidth}
-    \cifra{23 de 23}{cortes de filas conservan el sentido de la diferencia fuera de noviembre}\\[2.5ex]
-    \cifra{96 y 98\,\%}{de replicación de los cortes en días laborables y en el feriado}\\[2.5ex]
-    \cifra[ucspblue]{74\,\%}{de las hojas reaparece al cambiar la partición de partida (20 ejecuciones)}
+    \end{tikzpicture}\\[0.6ex]
+    \leer{El árbol se ajusta solo con noviembre y se mide su error en el resto del año. Más bajo es mejor.
+    El modelo saturado copia cada celda y marca el mínimo posible. \ASTCC\ queda casi en ese mínimo.}
+    \column{0.48\textwidth}
+    \renewcommand{\cifratam}{\fontsize{18}{20}\selectfont}
+    \cifra{23 de 23}{cortes de zonas conservan su sentido. Si en noviembre un grupo recibía más viajes que el otro en cierto horario, el resto del año también.}\\[2ex]
+    \cifra{96 y 98\,\%}{de los cortes siguen superando $\delta$ al recalcularlos con los otros 11 meses (laborable y feriado).}\\[2ex]
+    \cifra[ucspblue]{74\,\%}{de las hojas reaparece cuando se parte de otra partición base (20 ejecuciones).}
   \end{columns}
-  \remate{Ajustado solo con noviembre, el árbol recorre casi toda la distancia hasta el modelo saturado.}
 \end{frame}
 
 % =====================================================================
