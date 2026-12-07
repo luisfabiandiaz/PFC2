@@ -3,6 +3,7 @@
 % Extensión de ST-CC con refinamiento jerárquico por bloques
 % Compilar con: latexmk -pdf Diapositivas_Avance.tex
 % Contenido pedido: objetivos general y específicos, propuesta y resultados (con mayor énfasis).
+% Las tablas completas están en Diapositivas_Respaldo.tex, después de "Gracias", para las preguntas.
 % =====================================================================
 \documentclass[aspectratio=169,10pt,t]{beamer}
 
@@ -16,6 +17,8 @@
 \usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{babel,positioning,arrows.meta,shapes.geometric,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 % ---------------------------------------------------------------------
 % Apariencia
@@ -58,10 +61,15 @@
   \end{beamercolorbox}
   \vskip 0.6ex}
 
+% Pie con la parte de la exposición resaltada
+\gdef\secact{0}
+\newcommand{\parte}[1]{\gdef\secact{#1}}
+\newcommand{\etiq}[2]{\ifnum\secact=#1{\color{acc}\bfseries #2}\else{\color{black!35}#2}\fi}
 \setbeamertemplate{footline}{%
   \begin{beamercolorbox}[wd=\paperwidth,ht=3.4ex,dp=1.4ex,leftskip=1.1cm,rightskip=1.1cm]{footline}
-    \scriptsize L. F. Diaz Alvizuri \enspace\textbar\enspace Borrador de Tesis \enspace\textbar\enspace UCSP
-    \hfill\insertframenumber
+    \scriptsize
+    \etiq{1}{Problema y objetivos}\quad\etiq{2}{Propuesta}\quad\etiq{3}{Resultados}\quad\etiq{4}{Cierre}
+    \hfill L. F. Diaz Alvizuri \enspace\textbar\enspace\insertframenumber
   \end{beamercolorbox}}
 
 \setlength{\leftmargini}{1.1em}
@@ -73,6 +81,19 @@
 \newcommand{\BBAC}{BBAC$_I$}
 \newcommand{\STCC}{ST-CC}
 \newcommand{\ASTCC}{AST-CC}
+
+% Cifra grande con su leyenda: [color]{cifra}{leyenda}
+\newcommand{\cifratam}{\fontsize{21}{23}\selectfont}
+\newcommand{\cifra}[3][acc]{%
+  \begin{minipage}[t]{\linewidth}\raggedright
+    {\color{#1}\cifratam\bfseries #2}\par\vspace{0.3ex}
+    {\footnotesize #3}\par
+  \end{minipage}}
+
+% Frase destacada al pie de una lámina
+\newcommand{\remate}[1]{%
+  \par\vfill
+  {\color{acc}\rule[0.2ex]{0.5cm}{1.2pt}}\enspace{\small\color{ucspblue}#1}\par\vspace{1.2ex}}
 
 % ---------------------------------------------------------------------
 % Esquema de una matriz región x tiempo (9 x 12, 3 x 3 bloques)
@@ -136,8 +157,8 @@
   \node[anchor=west,font=\scriptsize] at (#3+0.01,-#1*1.7-0.35) {#3};
   \node[anchor=west,font=\scriptsize] at (#4+0.01,-#1*1.7-1.15) {#4};}
 
-
 % Etapa de un pipeline: x, estilo del encabezado, título, programa, dato producido, significado
+% (lo usan las láminas de respaldo)
 \newcommand{\etapa}[6]{%
   \node[cab,cab#2] (c#1) at (#1*2.78,0) {#3\\[-0.2ex]{\tiny\mdseries #4}};
   \node[dato,dato#2] (d#1) at (#1*2.78,-1.35) {#5};
@@ -152,7 +173,19 @@
   cabx/.style={}, datox/.style={},
   cabigual/.style={fill=black!45,draw=black!45}, datoigual/.style={fill=black!6,draw=black!35},
   cabnuevo/.style={fill=acc,draw=acc}, datonuevo/.style={fill=acc!13,draw=acc},
-  flecha/.style={-{Stealth[length=2mm]},thick,ucspblue!70}}
+  flecha/.style={-{Stealth[length=2mm]},thick,ucspblue!70},
+  % Etapas de la lámina de propuesta (una línea por etapa)
+  paso/.style={circle,minimum size=0.42cm,inner sep=0pt,font=\scriptsize\bfseries,text=white},
+  pasoviejo/.style={paso,fill=black!35},
+  pasonuevo/.style={paso,fill=acc},
+  rot/.style={font=\scriptsize,align=center,text width=2.3cm,anchor=north}}
+
+% Estilo común de los gráficos
+\pgfplotsset{
+  limpio/.style={axis lines=left,axis line style={black!50},tick style={black!50},
+                 tick label style={font=\scriptsize},label style={font=\scriptsize},
+                 legend style={font=\scriptsize,draw=none,fill=none},
+                 every axis plot/.append style={line join=round}}}
 
 % ---------------------------------------------------------------------
 \title{Extensión de ST-CC con refinamiento jerárquico por bloques para la detección de patrones espacio-temporales locales}
@@ -186,434 +219,318 @@
 % =====================================================================
 % PROBLEMA Y OBJETIVOS
 % =====================================================================
-\begin{frame}{Problema: un detalle local obliga a refinar toda la rejilla}
+\parte{1}
+\begin{frame}{Un detalle local obliga a refinar toda la rejilla}
+  \vspace{1ex}
   \begin{columns}[c]
-    \column{0.50\textwidth}
+    \column{0.56\textwidth}
     \centering
-    \matriz{0}{0.2cm}\hspace{0.3cm}\matriz{1}{0.2cm}\\[0.4ex]
-    {\scriptsize (a) Datos con un foco local \hspace{0.5cm} (b) Tablero de \STCC}
-    \column{0.48\textwidth}
+    \matriz{0}{0.23cm}\hspace{0.3cm}\matriz{1}{0.23cm}\\[0.6ex]
+    {\scriptsize\color{softgray} datos con un foco local \hspace{1.6cm} tablero de \STCC}
+    \column{0.40\textwidth}
     \small
-    \begin{itemize}
-      \setlength{\itemsep}{0.7ex}
-      \item \STCC\ \cite{Liu2021} agrupa a la vez regiones e intervalos de una matriz de conteos
-            (taxis de Manhattan, $66\times12$) en un \alert{tablero} de $K_R\times K_T$ bloques.
-      \item Cada corte atraviesa \alert{toda} la matriz, así que la interacción que ocurre solo
-            dentro de un bloque queda promediada.
-      \item No hay un criterio estadístico para decidir si un bloque merece subdividirse.
-    \end{itemize}
+    \STCC\ \cite{Liu2021} agrupa a la vez zonas y horas de los taxis de Manhattan en un
+    \alert{tablero} de bloques.\\[2ex]
+    Cada corte cruza \alert{toda} la matriz, así que lo que pasa solo dentro de un bloque se promedia.
   \end{columns}
-  \vspace{1.6ex}
-  \begin{block}{Pregunta}
-    \small ¿Cómo refinar \alert{localmente}, y con una \alert{prueba de hipótesis}, la partición de \STCC\
-    para detectar patrones espacio-temporales locales sin perder la interpretabilidad?
-  \end{block}
+  \remate{¿Cómo refinar \textbf{solo donde hace falta}, y decidirlo con una prueba estadística?}
 \end{frame}
 
 \begin{frame}{Objetivos}
-  \begin{block}{Objetivo general}
-    \small Proponer y validar una extensión de \STCC\ basada en un \alert{refinamiento jerárquico por
-    bloques}, guiado por pruebas de significancia derivadas de la I-divergencia, que detecte patrones
-    espacio-temporales locales y conserve la interpretabilidad del resultado.
-  \end{block}
-  \vspace{0.4ex}
-  \small
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{9.6cm}>{\centering\arraybackslash}p{2.6cm}@{}}
-    \toprule
-    & Objetivos específicos & Estado \\
-    \midrule
-    \textbf{OE1} & Formular el refinamiento como un árbol de bloques anidados desde \BBAC, con un criterio coherente con la función objetivo de \STCC & {\color{okgreen}cumplido} \\
-    \textbf{OE2} & Diseñar la regla de decisión y de parada: prueba por bloque, cortes admisibles, calibración, multiplicidad y tamaño de efecto $\delta$ & {\color{okgreen}cumplido} \\
-    \textbf{OE3} & Implementar el método y evaluar su calibración y potencia con datos sintéticos y nulos & {\color{okgreen}cumplido} \\
-    \textbf{OE4} & Aplicarlo a los taxis de Manhattan y compararlo con \STCC\ y con rejillas globales & {\color{acc}80\,\%} \\
-    \bottomrule
-  \end{tabular}
+  \vspace{0.5ex}
+  {\color{softgray}\scriptsize OBJETIVO GENERAL}\\[0.4ex]
+  {\normalsize Proponer y validar una extensión de \STCC\ que \alert{refine la partición por bloques},
+  guiada por pruebas de significancia, para detectar patrones espacio-temporales locales sin perder
+  interpretabilidad.}\par
+  \vspace{3ex}
+  {\color{softgray}\scriptsize OBJETIVOS ESPECÍFICOS}\\[1.2ex]
+  \begin{tikzpicture}[x=3.45cm]
+    \draw[black!20,line width=2pt] (0,0) -- (3,0);
+    \draw[okgreen,line width=2pt] (0,0) -- (2.8,0);
+    \foreach \i/\t/\e/\c in {
+        0/{Formular el refinamiento\\como árbol de bloques}/{cumplido}/okgreen,
+        1/{Diseñar la regla de\\decisión y de parada}/{cumplido}/okgreen,
+        2/{Evaluar calibración y\\potencia con sintéticos}/{cumplido}/okgreen,
+        3/{Aplicar a los taxis\\y comparar con \STCC}/{80\,\%}/acc}{%
+      \node[circle,fill=\c,minimum size=0.75cm,text=white,font=\small\bfseries] at (\i,0) {\ifnum\i<3 \checkmark\else OE4\fi};
+      \node[anchor=north,align=center,font=\footnotesize,text width=3.2cm] at (\i,-0.55) {\t};
+      \node[anchor=north,font=\scriptsize\bfseries,text=\c] at (\i,-1.45) {\e};
+      \node[anchor=south,font=\scriptsize\bfseries,text=softgray] at (\i,0.42) {OE\the\numexpr\i+1\relax};}
+  \end{tikzpicture}
 \end{frame}
 
 % =====================================================================
 % PROPUESTA
 % =====================================================================
-\begin{frame}{Pipeline del código original: ST-CC \cite{Liu2021}}
-  \centering
-  \begin{tikzpicture}
-    \etapa{0}{x}{1. Datos TLC}{ST-CC/00, 01}%
-      {viajes de taxis amarillos y verdes, nov.~2017}%
-      {Cada registro es un viaje: \alert{zona de destino} y \alert{hora de llegada}. Se filtran las 66 zonas de Manhattan.}
-    \etapa{1}{x}{2. Matriz}{ST-CC/01}%
-      {$Z$: $66\times12$\\viajes \alert{promedio por día}}%
-      {Llegadas a cada zona en cada franja de 2\,h. Se promedian los $D$ días (12 laborables, 9 feriados) y su variabilidad se pierde.}
-    \etapa{2}{x}{3. Co-agrupamiento}{\BBAC, 200 inicios}%
-      {$\rho$: 66 etiquetas\\$\tau$: 12 etiquetas}%
-      {Grupo de cada zona y de cada franja, con $K_R\times K_T$ fijos ($8\times4$ laborable, $6\times4$ feriado).}
-    \etapa{3}{x}{4. Tablero}{bloques $\rho\times\tau$}%
-      {32 (24) bloques\\un valor por bloque}%
-      {Actividad media de cada grupo de zonas en cada grupo de horas. La interacción \alert{dentro} del bloque se descarta.}
-    \etapa{4}{x}{5. K-means}{ST-CC/04, $K=4$}%
-      {estado por bloque\\VL, L, M o H}%
-      {Nivel de actividad con la media y la desviación de cada bloque. Reagrupa bloques, pero \alert{no los subdivide}.}
-    \foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[flecha] (d\i) -- (d\j);}
-  \end{tikzpicture}
-  \vspace{0.4ex}
-  \begin{alertblock}{Lo que falta}
-    \footnotesize La salida es una rejilla global de $K_R\times K_T$ bloques. Si dentro de un bloque unas zonas
-    llegan a las 8\,h y otras a las 17\,h, ese contraste desaparece, y no hay un criterio que diga
-    si conviene dividir ese bloque ni cuándo dejar de dividir.
-  \end{alertblock}
-\end{frame}
-
-\begin{frame}{Pipeline de la mejora: AST-CC}
-  \centering
-  \begin{tikzpicture}
-    \etapa{0}{igual}{1. Datos TLC}{igual que ST-CC}%
-      {viajes de taxis, nov.~2017\\(y resto de 2017)}%
-      {Los mismos viajes. El resto de 2017 se reserva para validar fuera de la muestra.}
-    \etapa{1}{nuevo}{2. Tensor diario}{Calibracion/01}%
-      {$X$: $D\times66\times12$\\$O=\sum_d X_d$}%
-      {Conteos de \alert{cada día por separado}. Conserva la variabilidad entre días que la prueba necesita.}
-    \etapa{2}{igual}{3. Partición base}{salida de ST-CC}%
-      {$\rho$, $\tau$\\32 (24) bloques}%
-      {El tablero de \STCC\ es el punto de partida, no el resultado final.}
-    \etapa{3}{nuevo}{4. Árbol AST-CC}{astcc/arbol.py}%
-      {árbol de cortes\\$G^2$, p-valor, $\tilde g$}%
-      {En cada bloque se prueba si hay interacción y se corta en filas o en columnas solo si el corte es \alert{significativo y relevante} ($\ge\delta$).}
-    \etapa{4}{nuevo}{5. Hojas y validación}{AST-CC/05, 06, 10}%
-      {45 (39) hojas\\$D_I$, $J$, soporte}%
-      {Cada hoja es un grupo de zonas $\times$ un grupo de horas. Se mide el ajuste, la estabilidad y si los cortes se repiten en 2017.}
-    \foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[flecha] (d\i) -- (d\j);}
-    \node[font=\tiny,text=acc,anchor=south] at (c3.north) {núcleo de la propuesta};
-  \end{tikzpicture}
-  \vspace{0.2ex}
-  \begin{columns}[T]
-    \column{0.62\textwidth}
-    \scriptsize
-    \tikz\fill[acc!15,draw=acc] (0,0) rectangle (0.3,0.2); \ etapa nueva \quad
-    \tikz\fill[black!8,draw=black!35] (0,0) rectangle (0.3,0.2); \ etapa reutilizada de \STCC\\[0.5ex]
-    En la etapa 4, cada prueba usa un \alert{bootstrap de días} con hasta 20\,000 réplicas, corrige la búsqueda
-    del mejor corte (min-P) y reparte el nivel $\alpha$ a lo largo del árbol.
-    \column{0.34\textwidth}
-    \scriptsize
-    Python, biblioteca \texttt{astcc} de 1\,181 líneas, 24 programas y \alert{87 pruebas automáticas}.
-    El árbol se ajusta en 1.1 min.
-  \end{columns}
-\end{frame}
-
-\begin{frame}{AST-CC: refinar mientras haya heterogeneidad detectable y relevante}
+\parte{2}
+\begin{frame}{Propuesta: AST-CC refina un bloque solo si la evidencia lo pide}
   \begin{columns}[c]
-    \column{0.58\textwidth}
+    \column{0.56\textwidth}
     \centering
-    \matriz{1}{0.21cm}\hspace{0.4cm}\matriz{2}{0.21cm}\\[0.4ex]
-    {\scriptsize (a) Partición base (\STCC) \hspace{0.8cm} (b) Teselación refinada (\ASTCC)}
+    \matriz{1}{0.23cm}\hspace{0.3cm}\matriz{2}{0.23cm}\\[0.6ex]
+    {\scriptsize\color{softgray} partición base (\STCC) \hspace{1.5cm} teselación de \ASTCC}
     \column{0.40\textwidth}
-    \begin{alertblock}{Idea central}
-      \footnotesize Con conteos, la I-divergencia de \BBAC\ es proporcional a la devianza de Poisson.
-      Lo que \STCC\ no modela es la interacción \alert{dentro} de cada bloque, $G^2_B$, y un corte
-      la reparte \alert{exactamente}:
-      \[ G^2_B=G^2_{B,s}+\sum_{C\in\text{hijos}}G^2_C \]
-      La ganancia de un corte es una razón de verosimilitudes, de modo que refinar y agrupar
-      optimizan la \alert{misma cantidad} a escalas distintas.
-    \end{alertblock}
+    \small
+    Con conteos, lo que \STCC\ deja sin explicar dentro de un bloque es una devianza $G^2_B$, y un
+    corte la reparte \alert{exactamente}
+    \[ G^2_B \;=\; \underbrace{G^2_{B,s}}_{\text{ganancia del corte}} \;+\; \sum_{C\in\text{hijos}}G^2_C \]
+    \small Agrupar y refinar optimizan \alert{la misma cantidad}, a escalas distintas.
   \end{columns}
+  \remate{El tablero de \STCC\ deja de ser el resultado final y pasa a ser el punto de partida.}
 \end{frame}
 
-\begin{frame}{Regla de decisión para cada bloque}
+\begin{frame}{Cómo decide el árbol en cada bloque}
+  \vspace{0.5ex}
   \centering
   \begin{tikzpicture}[
-      node distance=0.5cm,
-      box/.style={draw,rounded corners=3pt,align=center,font=\scriptsize,minimum height=0.75cm},
-      dec/.style={box,draw=ucspblue,fill=ucspblue!8,text width=4.4cm},
-      leaf/.style={box,fill=black!8,text width=3.2cm},
-      cut/.style={box,draw=acc,fill=acc!12,text width=3.2cm},
-      >={Stealth[length=2mm]},lab/.style={font=\scriptsize,inner sep=1.5pt}]
-    \node[box,draw=ucspblue] (in) at (0,0) {Bloque $B$ con nivel $\alpha_B$};
-    \node[dec] (d1) at (0,-1.25) {¿Ómnibus significativo\\y $\tilde I_B\ge\delta$?};
-    \node[dec] (d2) at (0,-2.5) {¿Corte de filas o de columnas\\significativo?};
-    \node[dec] (d3) at (0,-3.75) {¿Corte conjunto $2\times2$ significativo?};
-    \node[leaf] (h2) at (0,-5.0) {Hoja heterogénea\\no localizada};
-    \node[leaf] (h1) at (6.1,-1.25) {Hoja homogénea};
-    \node[cut] (c1) at (6.1,-2.5) {Cortes 1D significativos};
-    \node[cut] (c2) at (6.1,-3.75) {Corte conjunto};
-    \node[dec,text width=2.6cm] (g) at (10.4,-3.1) {¿Algún corte con\\$\tilde g_{B,s}\ge\delta$?};
-    \node[cut,text width=2.6cm] (r) at (10.4,-1.4) {Aplicar el de mayor $z$\\y recurrir en los hijos};
-    \draw[->] (in) -- (d1);
-    \draw[->] (d1) -- node[lab,above]{no} (h1);
-    \draw[->] (d1) -- node[lab,left]{sí} (d2);
-    \draw[->] (d2) -- node[lab,above]{sí} (c1);
-    \draw[->] (d2) -- node[lab,left]{no} (d3);
-    \draw[->] (d3) -- node[lab,above]{sí} (c2);
-    \draw[->] (d3) -- node[lab,left]{no} (h2);
-    \draw[->] (c1) -| (g);
-    \draw[->] (c2) -| (g);
-    \draw[->] (g) -- node[lab,right]{sí} (r);
-    \draw[->] (g) |- node[lab,pos=0.2,right]{no} (h2);
-  \end{tikzpicture}
-  {\scriptsize\\Un corte es \alert{admisible} si es significativo y su ganancia corregida alcanza $\delta$.
-  Entre admisibles decide $z=(G^2_{B,s}-\nu)/\sqrt{2\nu}$, que prefiere la ganancia lograda con menos parámetros.}
+      st/.style={rounded corners=10pt,align=center,font=\small,text width=3.4cm,minimum height=1.5cm,
+                 fill=ucspblue!7},
+      >={Stealth[length=2.4mm]}]
+    \node[st] (a) at (0,0) {¿Hay interacción\\dentro del bloque?};
+    \node[st] (b) at (4.6,0) {Buscar el mejor corte\\de filas, de columnas\\o conjunto $2\times2$};
+    \node[st,fill=acc!15] (c) at (9.2,0) {Cortar si es\\\alert{significativo} y\\\alert{relevante} ($\ge\delta$)};
+    \draw[->,thick,ucspblue!70] (a) -- node[above=2pt,font=\scriptsize,fill=white,inner sep=1pt]{sí} (b);
+    \draw[->,thick,ucspblue!70] (b) -- (c);
+    \draw[->,thick,acc] (c.north) to[out=90,in=90,looseness=0.45] node[above,font=\scriptsize]{repetir en cada hijo} (a.north);
+    \draw[->,thick,black!35] (a.south) -- ++(0,-0.45) node[below,font=\scriptsize,text=softgray]{si no, es una hoja};
+  \end{tikzpicture}\\[2ex]
+  \raggedright
+  \begin{columns}[T]
+    \column{0.31\textwidth}
+    {\color{acc}\bfseries\small Bootstrap de días}\\[0.3ex]
+    {\footnotesize Remuestrea días enteros y respeta la variabilidad real de los viajes.}
+    \column{0.31\textwidth}
+    {\color{acc}\bfseries\small Ajuste min-P}\\[0.3ex]
+    {\footnotesize Corrige que se probaron miles de cortes para elegir el mejor \cite{Westfall1993}.}
+    \column{0.31\textwidth}
+    {\color{acc}\bfseries\small $\alpha$ repartido por masa}\\[0.3ex]
+    {\footnotesize Controla los falsos cortes en todo el árbol, no solo en un bloque.}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Calibración de las pruebas con la variabilidad real}
-  \begin{columns}[T]
-    \column{0.50\textwidth}
-    \small
-    \begin{itemize}
-      \setlength{\itemsep}{0.9ex}
-      \item \alert{Bootstrap de días.} La varianza entre días es 3.2 veces la media en días laborables y
-            17.1 en el feriado. Remuestrear los días conserva la correlación entre celdas.
-      \item \alert{Ajuste min-P} \cite{Westfall1993}. Se repite la búsqueda del mejor corte en cada réplica.
-            Con 4\,095 cortes candidatos, el p-valor ingenuo rechaza en el 97\,\% de los bloques nulos y
-            el min-P en el 4\,\%.
-      \item \alert{Nivel por masa.} $\alpha_C=\alpha_B N_C/N_B$ a lo largo del árbol.
-      \item \alert{Tamaño de efecto} $\delta$, que no crece con el número de viajes y fija la resolución.
-    \end{itemize}
-    \column{0.46\textwidth}
-    \centering\scriptsize
-    Error de tipo~I al nivel $0.05$ (datos nulos semirreales, media por bloque)\\[2ex]
-    \begin{tikzpicture}[x=4.1cm,y=0.5cm]
-      \barra{0}{Poisson}{0.40}{0.76}
-      \barra{1}{Cuasi-Poisson\\($\hat\varphi$ constante)}{0.03}{0.01}
-      \barra{2}{Gamma--Poisson\\$\mathrm{var}=a\mu^b$}{0.02}{0.06}
-      \barra{3}{Bootstrap de días}{0.04}{0.09}
-      \draw[dashed,black!60] (0.05,0.3) -- (0.05,-6.6);
-      \node[font=\scriptsize,anchor=south west] at (0.05,0.3) {nominal $0.05$};
-      \fill[ucspblue] (0.15,-7.4) rectangle ++(0.04,-0.5);
-      \node[anchor=west,font=\scriptsize] at (0.2,-7.65) {laborable};
-      \fill[acc] (0.55,-7.4) rectangle ++(0.04,-0.5);
-      \node[anchor=west,font=\scriptsize] at (0.6,-7.65) {feriado};
-    \end{tikzpicture}\\[0.4ex]
-    \tiny Las nulas paramétricas fallan en bloques concretos (máximos de 0.20 y 0.47). El bootstrap corregido
-    no pasa de 0.06 en ningún bloque laborable.
-  \end{columns}
+\begin{frame}{Qué cambia en el pipeline}
+  \vspace{3ex}
+  \centering
+  \begin{tikzpicture}[x=2.75cm,rot/.append style={font=\footnotesize}]
+    \node[anchor=east,font=\small\bfseries,text=softgray] at (-0.3,0) {\STCC};
+    \node[anchor=east,font=\small\bfseries,text=acc] at (-0.3,-2.4) {\ASTCC};
+    \draw[black!25,line width=1.5pt] (0,0) -- (4,0);
+    \draw[acc!50,line width=1.5pt] (0,-2.4) -- (4,-2.4);
+    \foreach \i in {1,3,4}{\draw[acc!60,dashed,-{Stealth[length=2mm]}] (\i,-1.2) -- (\i,-2.1);}
+    \foreach \i/\t in {0/{Viajes de taxi\\nov.~2017},1/{Matriz $66\times12$\\promedio por día},
+                       2/{Co-agrupamiento\\\BBAC},3/{Tablero\\de bloques},4/{K-means\\de estados}}{%
+      \node[pasoviejo] at (\i,0) {\the\numexpr\i+1\relax};
+      \node[rot] at (\i,-0.3) {\t};}
+    \foreach \i/\t/\s in {0/{Mismos viajes\\(+ resto de 2017)}/pasoviejo,
+                          1/{Tensor \alert{diario}\\$D\times66\times12$}/pasonuevo,
+                          2/{Tablero de \STCC\\como base}/pasoviejo,
+                          3/{\alert{Árbol} de cortes\\con pruebas}/pasonuevo,
+                          4/{Hojas y\\\alert{validación} 2017}/pasonuevo}{%
+      \node[\s] at (\i,-2.4) {\the\numexpr\i+1\relax};
+      \node[rot] at (\i,-2.7) {\t};}
+  \end{tikzpicture}
+  \par\vfill
+  \raggedright\footnotesize\color{softgray}
+  \tikz\node[pasonuevo,minimum size=0.3cm]{}; \ etapa nueva \qquad
+  \tikz\node[pasoviejo,minimum size=0.3cm]{}; \ etapa reutilizada
+  \hfill Python, biblioteca \texttt{astcc} de 1\,181 líneas y 87 pruebas automáticas\par\vspace{1.5ex}
 \end{frame}
 
 % =====================================================================
 % RESULTADOS
 % =====================================================================
-\begin{frame}{Resultados sintéticos (1): control de falsos cortes y potencia}
-  \begin{columns}[T]
-    \column{0.46\textwidth}
-    \begin{block}{FWER con 200 réplicas sin patrones ($\delta=0$)}
-      \footnotesize\centering
-      \begin{tabular}{@{}lcc@{}}
-        \toprule
-        Escenario & Nula de Poisson & Bootstrap de días \\
-        \midrule
-        Poisson   & 0.040 & 0.000 \\
-        Realista  & \color{badred}1.000 (13 cortes) & \color{okgreen}0.005 \\
-        Fuerte    & \color{badred}1.000 (26 cortes) & \color{okgreen}0.030 \\
-        \bottomrule
-      \end{tabular}\\[0.6ex]
-      \raggedright\scriptsize Con la nula de Poisson \alert{todas} las réplicas tienen cortes espurios. Con el
-      bootstrap, el FWER queda bajo el nivel 0.05.
-    \end{block}
-    \column{0.52\textwidth}
-    \begin{block}{Potencia: patrón local plantado (60 réplicas)}
-      \footnotesize\centering
-      \setlength{\tabcolsep}{4pt}
-      \begin{tabular}{@{}ccccc@{}}
-        \toprule
-        Factor $f$ & $I_{\mathrm{pob}}$ & $\delta=0.00025$ & $\delta=0.005$ & ARI \\
-        \midrule
-        1.1  & 0.0002 & 0.04 & 0.00 & 0.81 \\
-        1.2  & 0.0007 & 0.54 & 0.00 & 0.94 \\
-        1.35 & 0.0019 & \alert{0.94} & 0.00 & 0.99 \\
-        1.5  & 0.0035 & \alert{0.98} & 0.11 & 0.98 \\
-        2.0  & 0.0092 & \alert{1.00} & 0.90 & 1.00 \\
-        \bottomrule
-      \end{tabular}\\[0.6ex]
-      \raggedright\scriptsize Proporción de patrones detectados. El ARI mide cuánto se parecen las hojas al
-      patrón verdadero. Ningún bloque sin patrón se refinó en más del 2\,\% de las réplicas.
-    \end{block}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Resultados sintéticos (2): reparación de la base y rejillas globales}
-  \begin{columns}[T]
-    \column{0.40\textwidth}
-    \begin{block}{Base que agrupa mal (40 réplicas)}
-      \footnotesize\centering
-      \begin{tabular}{@{}lc@{}}
-        \toprule
-        Partición & KL a la verdad \\
-        \midrule
-        Verdadera                & 0.51 \\
-        \BBAC\ C2, sin cortes    & 21.49 \\
-        \BBAC\ C2 + \alert{AST-CC} & \alert{0.59} \\
-        \bottomrule
-      \end{tabular}\\[0.6ex]
-      \raggedright\scriptsize Milésimas de nat por viaje. Una base que agrupa por volumen, como la de \STCC,
-      queda 40 veces peor que la verdadera. El árbol elimina el \alert{99.6\,\%} del exceso.
-    \end{block}
+\parte{3}
+\begin{frame}{R1 \;·\; Las pruebas clásicas se engañan con datos reales}
+  \begin{columns}[c]
     \column{0.58\textwidth}
-    \begin{block}{Frente a rejillas globales optimizadas (100 réplicas)}
-      \footnotesize\centering
-      \setlength{\tabcolsep}{3.5pt}
-      \begin{tabular}{@{}lcccc@{}}
-        \toprule
-        Patrón & Base & \ASTCC\ ($k$, $D_I$) & Rejilla ($k$, $D_I$) & Gana \\
-        \midrule
-        Simple, $f=1.25$ & 2\,448 & 331, \alert{2\,181} & 342, 2\,448 & 100\,\% \\
-        Simple, $f=1.5$  & 2\,654 & 331, \alert{1\,945} & 344, 2\,218 & 100\,\% \\
-        Simple, $f=2$    & 4\,275 & 331, \alert{2\,006} & 344, 2\,268 & 100\,\% \\
-        Tablero          & 3\,875 & 330, \alert{2\,063} & 342, 2\,335 & 100\,\% \\
-        Anidado          & 3\,497 & 332, \alert{2\,099} & 344, 2\,380 & 100\,\% \\
-        \bottomrule
-      \end{tabular}\\[0.6ex]
-      \raggedright\scriptsize $D_I$ a la verdad (nats). El árbol añade 2 a 4 parámetros a los 328 de la base;
-      la rejilla necesita al menos 14 y queda más lejos en \alert{todas} las réplicas.
-    \end{block}
+    \centering\scriptsize
+    {\color{softgray}Error de tipo~I al nivel 0.05 en datos nulos semirreales}\\[2.2ex]
+    \begin{tikzpicture}[x=5.6cm,y=0.5cm]
+      \barra{0}{Poisson}{0.40}{0.76}
+      \barra{1}{Cuasi-Poisson}{0.03}{0.01}
+      \barra{2}{Gamma--Poisson}{0.02}{0.06}
+      \barra{3}{\textbf{Bootstrap de días}\\(corregido)}{0.04}{0.09}
+      \draw[dashed,black!60] (0.05,0.3) -- (0.05,-6.6);
+      \node[font=\scriptsize,anchor=south west] at (0.05,0.3) {nominal 0.05};
+      \fill[ucspblue] (0.25,-7.4) rectangle ++(0.03,-0.5);
+      \node[anchor=west,font=\scriptsize] at (0.29,-7.65) {laborable};
+      \fill[acc] (0.52,-7.4) rectangle ++(0.03,-0.5);
+      \node[anchor=west,font=\scriptsize] at (0.56,-7.65) {feriado};
+    \end{tikzpicture}
+    \column{0.38\textwidth}
+    \cifra[badred]{97\,\% $\rightarrow$ 4\,\%}{de bloques nulos con un corte falso, antes y después del ajuste min-P (bloque de 13 zonas, 4\,095 cortes candidatos)}\\[3ex]
+    \cifra[ucspblue]{3.2 y 17.1}{veces la media es la varianza entre días (laborable y feriado). Poisson supone 1.}
   \end{columns}
+  \remate{La variabilidad real hay que remuestrearla, no suponerla.}
 \end{frame}
 
-\begin{frame}{Datos reales: AST-CC sobre los taxis de Manhattan (noviembre de 2017)}
+\begin{frame}{R2 \;·\; Sin falsos cortes, y detecta patrones débiles}
+  \begin{columns}[T]
+    \column{0.36\textwidth}
+    {\color{softgray}\scriptsize RÉPLICAS SIN PATRÓN QUE TERMINAN CON CORTES FALSOS (200 RÉPLICAS)}\\[2.5ex]
+    \cifra[badred]{100\,\%}{con la nula de Poisson cuando los datos tienen la variabilidad real (13 a 26 cortes espurios de media)}\\[3ex]
+    \cifra[okgreen]{$\le$ 3\,\%}{con el bootstrap de días, bajo el nivel 0.05 (FWER)}
+    \column{0.62\textwidth}
+    {\color{softgray}\scriptsize POTENCIA ANTE UN PATRÓN LOCAL PLANTADO (60 RÉPLICAS)}\\[1.5ex]
+    \begin{tikzpicture}
+      \begin{axis}[limpio,width=7.6cm,height=4.6cm,xmin=1.05,xmax=2.05,ymin=0,ymax=1.08,
+          xlabel={intensidad del patrón $f$},ylabel={proporción detectada},
+          xtick={1.1,1.2,1.35,1.5,2.0},ytick={0,0.5,1},
+          xticklabel style={/pgf/number format/fixed},clip=false]
+        \addplot[acc,very thick,mark=*,mark size=1.8pt] coordinates
+          {(1.1,0.04)(1.2,0.54)(1.35,0.94)(1.5,0.98)(2.0,1.00)};
+        \addplot[ucspblue,thick,dashed,mark=o,mark size=1.8pt] coordinates
+          {(1.1,0)(1.2,0)(1.35,0)(1.5,0.11)(2.0,0.90)};
+        \node[font=\scriptsize,text=acc,anchor=south] at (axis cs:1.75,1.0) {$\delta=0.00025$ (árbol completo)};
+        \node[font=\scriptsize,text=ucspblue,anchor=north west] at (axis cs:1.62,0.3) {$\delta=0.005$ (resumido)};
+        \node[font=\scriptsize\bfseries,text=acc,anchor=south east] at (axis cs:1.34,0.95) {0.94};
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+  \remate{Con un patrón del 35\,\% ya lo encuentra en el 94\,\% de las réplicas; $\delta$ fija la resolución.}
+\end{frame}
+
+\begin{frame}{R3 \;·\; Repara una base mala y gana a las rejillas globales}
+  \begin{columns}[T]
+    \column{0.36\textwidth}
+    {\color{softgray}\scriptsize DIVERGENCIA A LA VERDAD, BASE QUE AGRUPA MAL}\\[1ex]
+    \begin{tikzpicture}[x=0.12cm,y=0.42cm,font=\scriptsize]
+      \foreach \y/\n/\v/\c in {0/{verdad}/0.51/ucspblue!60,1/{base mala}/21.49/badred!75,2/{base + \ASTCC}/0.59/acc}{%
+        \node[anchor=east] at (0,-\y) {\n};
+        \fill[\c] (0,-\y-0.3) rectangle (\v,-\y+0.3);
+        \node[anchor=west] at (\v,-\y) {\v};}
+      \draw[black!50] (0,0.5) -- (0,-2.5);
+    \end{tikzpicture}\\[2.5ex]
+    \cifra{99.6\,\%}{del exceso de error se elimina con el árbol (40 réplicas)}
+    \column{0.62\textwidth}
+    {\color{softgray}\scriptsize DIVERGENCIA A LA VERDAD (NATS), 100 RÉPLICAS POR PATRÓN}\\[1ex]
+    \begin{tikzpicture}
+      \begin{axis}[limpio,ybar,width=8.8cm,height=4.4cm,ymin=0,ymax=4600,
+          symbolic x coords={s125,s15,s2,tab,anid},xtick=data,
+          xticklabels={{simple\\$f=1.25$},{simple\\$f=1.5$},{simple\\$f=2$},tablero,anidado},
+          xticklabel style={align=center},bar width=6pt,enlarge x limits=0.12,ytick={0,2000,4000},
+          area legend,legend style={at={(0.5,1.02)},anchor=south,legend columns=3,
+            /tikz/every even column/.append style={column sep=0.3cm}}]
+        \addplot[fill=black!20,draw=none] coordinates {(s125,2448)(s15,2654)(s2,4275)(tab,3875)(anid,3497)};
+        \addplot[fill=ucspblue,draw=none] coordinates {(s125,2448)(s15,2218)(s2,2268)(tab,2335)(anid,2380)};
+        \addplot[fill=acc,draw=none] coordinates {(s125,2181)(s15,1945)(s2,2006)(tab,2063)(anid,2099)};
+        \legend{base,mejor rejilla ($k\approx343$),\ASTCC\ ($k\approx331$)}
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+  \remate{Con menos parámetros, el árbol queda más cerca de la verdad en el \textbf{100\,\%} de las réplicas.}
+\end{frame}
+
+\begin{frame}{R4 \;·\; Taxis de Manhattan: recupera casi todo lo que ST-CC promedia}
   \begin{columns}[c]
-    \column{0.42\textwidth}
+    \column{0.40\textwidth}
     \centering
-    \includegraphics[height=0.80\textheight]{../../Implementaciones/Resultados/AST-CC/figuras/teselada_weekday.png}
+    \includegraphics[height=0.80\textheight,width=\linewidth,keepaspectratio]{../../Implementaciones/Resultados/AST-CC/figuras/teselada_weekday.png}
     \column{0.56\textwidth}
-    \footnotesize
-    \setlength{\tabcolsep}{3pt}
-    \begin{tabular}{@{}llccc@{}}
-      \toprule
-      Periodo & Árbol & Hojas & Cortes & (iii) explicada \\
-      \midrule
-      Laborable & completo ($\delta=0.00025$) & 105 & 71 & \alert{95.9\,\%} \\
-                & resumido ($\delta=0.005$)   & 45  & 13 & 64.8\,\% \\
-      Feriado   & completo ($\delta=0.00025$) & 78  & 52 & \alert{90.7\,\%} \\
-                & resumido ($\delta=0.02$)    & 39  & 15 & 54.0\,\% \\
-      \bottomrule
-    \end{tabular}
-    \vspace{1ex}
-    \begin{itemize}
-      \setlength{\itemsep}{0.6ex}
-      \item (iii) es la interacción que \STCC\ deja \alert{dentro} de sus bloques: 25\,703 nats en días
-            laborables y 43\,011 en el feriado.
-      \item El árbol completo deja 1\,045 y 4\,008 nats.
-      \item Izquierda: árbol resumido laborable; las líneas rojas son los cortes y los números,
-            el soporte de cada hoja.
-    \end{itemize}
+    {\footnotesize Interacción que \STCC\ deja \alert{dentro} de sus bloques y que el árbol completo explica}\\[2.5ex]
+    \begin{minipage}[t]{0.48\linewidth}
+      \cifra{95.9\,\%}{días laborables\\105 hojas, 71 cortes}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\linewidth}
+      \cifra{90.7\,\%}{feriado\\78 hojas, 52 cortes}
+    \end{minipage}\par
+    \vspace{4ex}
+    {\footnotesize\color{softgray} A la izquierda, el árbol resumido de días laborables ($\delta=0.005$, 45 hojas).
+    Las líneas rojas son los cortes y los números, cuántas veces reaparece cada hoja.}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Qué revela el árbol que ST-CC promedia}
+\begin{frame}{R5 \;·\; Lo que el árbol revela: horarios, no volúmenes}
   \begin{columns}[c]
-    \column{0.60\textwidth}
+    \column{0.58\textwidth}
     \centering
     \includegraphics[width=\linewidth]{../../Implementaciones/Resultados/AST-CC/figuras/antes_despues_weekday.png}\\
-    {\scriptsize Estados de actividad: tablero de \STCC\ (izq.) frente a las 45 hojas de \ASTCC\ (der.)}
-    \column{0.38\textwidth}
-    \footnotesize
-    \begin{itemize}
-      \setlength{\itemsep}{0.8ex}
-      \item Solo 3 de los 10 bloques refinados tienen hojas de estados distintos: el árbol separa \alert{horarios}, no volúmenes.
-      \item \alert{Desfase laboral.} En un bloque de 13 zonas de volumen parecido, unas reciben el 29.2\,\% de sus
-            llegadas diurnas entre 16 y 18\,h y otras tienen su pico entre 8 y 10\,h.
-      \item \alert{Llegada temprana.} Midtown Center recibe el 52.6\,\% de sus llegadas nocturnas entre 4 y
-            6\,h, frente al 31.8\,\% de Midtown East y el Upper East Side.
-      \item \alert{Feriado.} Las zonas de ocio nocturno reciben el 61\,\% de madrugada, frente al 24\,\%
-            de las residenciales.
-    \end{itemize}
+    {\scriptsize\color{softgray} Estados de actividad, tablero de \STCC\ (izq.) frente a las 45 hojas de \ASTCC\ (der.)}
+    \column{0.40\textwidth}
+    \renewcommand{\cifratam}{\fontsize{15}{17}\selectfont}
+    \cifra{8 h \textit{vs.} 17 h}{En 13 zonas de volumen parecido, unas tienen su pico al entrar al trabajo y otras al salir.}\\[2.2ex]
+    \cifra{53\,\% \textit{vs.} 32\,\%}{de las llegadas nocturnas ocurren entre 4 y 6\,h en Midtown Center, frente a Midtown East y el Upper East Side.}\\[2.2ex]
+    \cifra{61\,\% \textit{vs.} 24\,\%}{de llegadas de madrugada en el feriado, zonas de ocio frente a residenciales.}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Comparación con ST-CC y con rejillas globales}
+\begin{frame}{R6 \;·\; Mejor ajuste por parámetro que ST-CC y que las rejillas}
   \begin{columns}[c]
-    \column{0.50\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{../../Implementaciones/Resultados/AST-CC/comparacion_weekday.png}\\
-    {\scriptsize Divergencia frente a número de parámetros, días laborables}
-    \column{0.48\textwidth}
-    \footnotesize
-    \setlength{\tabcolsep}{3pt}
-    \begin{tabular}{@{}lrrr@{}}
-      \toprule
-      Laborable & $k$ & $D_I$ & $J$ \\
-      \midrule
-      \STCC\ (C2)          & 32  & 161\,319 & 161\,560 \\
-      \STCC\ (C6)          & 328 & 25\,703  & 28\,179 \\
-      \alert{\ASTCC}       & 501 & \alert{1\,045} & \alert{4\,827} \\
-      Rejilla $16\times6$  & 492 & 1\,954   & 5\,668 \\
-      Rejilla $32\times6$  & 588 & 574      & 5\,013 \\
-      \bottomrule
-    \end{tabular}
-    \vspace{1ex}
-    \begin{itemize}
-      \setlength{\itemsep}{0.5ex}
-      \item \alert{Laborable:} 47\,\% menos divergencia que la mejor rejilla con menos parámetros y el menor $J$.
-            Se mantiene con otras dos particiones base.
-      \item \alert{Feriado:} pierde frente a la rejilla con la base de \STCC, pero empata cuando parte
-            de una base mejor. La ventaja depende de la partición que refina.
-    \end{itemize}
+    \column{0.58\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[limpio,width=8.4cm,height=5.6cm,ymode=log,xmin=300,xmax=680,ymin=150,ymax=60000,
+          xlabel={parámetros libres $k$},ylabel={divergencia $D_I$ (nats)},
+          legend style={at={(0.02,0.02)},anchor=south west,fill=white,fill opacity=0.85,text opacity=1}]
+        \addplot[only marks,mark=*,mark size=1.4pt,black!30] coordinates {
+          (312,9242)(328,7556)(332,6793)(342,5953)(344,6484)(360,5430)(372,4974)(378,4227)(392,3753)
+          (408,8330)(414,3301)(420,5927)(424,2849)(432,4678)(444,3704)(452,3008)(456,2756)(456,2085)
+          (468,2518)(486,2108)(492,1954)(516,1401)(520,1270)(536,4213)(540,1046)(544,2304)(552,1491)
+          (560,1383)(568,1060)(576,805)(588,573)(592,596)(608,504)(624,380)(656,223)};
+        \addplot[acc,very thick,mark=*,mark size=1.6pt] coordinates {
+          (334,22970)(338,18242)(379,9047)(420,5003)(453,2780)(496,1263)(501,1045)};
+        \addplot[only marks,mark=square*,mark size=2.6pt,ucspblue] coordinates {(328,25703)};
+        \legend{rejillas globales,\ASTCC\ (varios $\delta$),\STCC}
+        \node[pin={[pin distance=0.5cm,font=\scriptsize\bfseries,text=acc]80:{\ASTCC, $k=501$}},inner sep=0] at (axis cs:501,1045) {};
+        \node[pin={[pin distance=0.4cm,font=\scriptsize,text=softgray]-90:{$16\times6$}},inner sep=0] at (axis cs:492,1954) {};
+      \end{axis}
+    \end{tikzpicture}
+    \column{0.40\textwidth}
+    \cifra{$-$47\,\%}{de divergencia frente a la mejor rejilla con menos parámetros (días laborables). Además, el menor criterio $J$ de todos los modelos}\\[3ex]
+    \cifra[ucspblue]{25\,703 $\rightarrow$ 1\,045}{nats que \STCC\ deja sin explicar, antes y después del árbol}\\[3ex]
+    {\footnotesize\color{softgray} En el feriado la ventaja depende de la base, pierde con la de \STCC\ y empata con una mejor.}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Validación: fuera de la muestra, estabilidad y replicación en 2017}
-  \begin{columns}[T]
-    \column{0.54\textwidth}
-    \begin{block}{Pérdida en los otros 11 meses de 2017}
-      \footnotesize\centering
-      \setlength{\tabcolsep}{3.5pt}
-      \begin{tabular}{@{}llrrc@{}}
-        \toprule
-        Periodo & Modelo & $k$ & Pérdida & Replicación \\
-        \midrule
-        Laborable & \STCC\ (sin cortes)       & 328 & 10.80 & -- \\
-                  & \ASTCC, $\delta=0.00025$  & 501 & \alert{3.96} & 96\,\% \\
-                  & saturado                  & 792 & 3.77 & -- \\
-        \midrule
-        Feriado   & \STCC\ (sin cortes)       & 312 & 26.67 & -- \\
-                  & \ASTCC, $\delta=0.00025$  & 424 & \alert{10.55} & 98\,\% \\
-                  & saturado                  & 792 & 9.11 & -- \\
-        \bottomrule
-      \end{tabular}\\[0.6ex]
-      \raggedright\scriptsize Milésimas de nat por viaje. El árbol, ajustado solo con noviembre, recorre casi
-      toda la distancia entre \STCC\ y el modelo saturado.
-    \end{block}
+\begin{frame}{R7 \;·\; Los cortes de noviembre se sostienen el resto de 2017}
+  \begin{columns}[c]
+    \column{0.52\textwidth}
+    {\color{softgray}\scriptsize PÉRDIDA EN LOS OTROS 11 MESES (MILÉSIMAS DE NAT POR VIAJE)}\\[1ex]
+    \begin{tikzpicture}
+      \begin{axis}[limpio,ybar=2pt,width=8.0cm,height=5.0cm,ymin=0,ymax=30,
+          symbolic x coords={Laborable,Feriado},xtick=data,bar width=15pt,enlarge x limits=0.45,
+          nodes near coords,every node near coord/.append style={font=\tiny,
+            /pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=2},
+          ytick={0,10,20,30},area legend,
+          legend style={at={(0.45,0.98)},anchor=north,legend columns=1}]
+        \addplot[fill=ucspblue,draw=none] coordinates {(Laborable,10.80)(Feriado,26.67)};
+        \addplot[fill=acc,draw=none] coordinates {(Laborable,3.96)(Feriado,10.55)};
+        \addplot[fill=black!25,draw=none] coordinates {(Laborable,3.77)(Feriado,9.11)};
+        \legend{\STCC,\ASTCC,saturado}
+      \end{axis}
+    \end{tikzpicture}
     \column{0.44\textwidth}
-    \begin{block}{¿Son estables y se repiten?}
-      \footnotesize
-      \begin{itemize}
-        \setlength{\itemsep}{0.6ex}
-        \item El 74\,\% de las hojas producidas por un corte reaparece en al menos la mitad de 20 ejecuciones
-              con otras particiones de partida.
-        \item En los \alert{23 de 23} cortes de filas, el grupo con mayor cuota en noviembre la conserva
-              en el resto de 2017.
-        \item En días laborables, la información mutua fuera de noviembre conserva entre el 72 y el
-              114\,\% de su valor.
-      \end{itemize}
-    \end{block}
+    \cifra{23 de 23}{cortes de filas conservan el sentido de la diferencia fuera de noviembre}\\[2.5ex]
+    \cifra{96 y 98\,\%}{de replicación de los cortes en días laborables y en el feriado}\\[2.5ex]
+    \cifra[ucspblue]{74\,\%}{de las hojas reaparece al cambiar la partición de partida (20 ejecuciones)}
   \end{columns}
+  \remate{Ajustado solo con noviembre, el árbol recorre casi toda la distancia hasta el modelo saturado.}
 \end{frame}
 
 % =====================================================================
 % CIERRE
 % =====================================================================
-\begin{frame}{Conclusiones y trabajo pendiente}
+\parte{4}
+\begin{frame}{Conclusiones}
+  \vspace{2ex}
   \begin{columns}[T]
-    \column{0.54\textwidth}
-    \begin{block}{Conclusiones}
-      \footnotesize
-      \begin{itemize}
-        \setlength{\itemsep}{0.5ex}
-        \item El criterio de refinamiento y la función objetivo de \STCC\ son la misma cantidad a escalas
-              distintas.
-        \item Sin el bootstrap de días y el min-P, el método produce refinamientos espurios. Con ellos,
-              el FWER no superó 0.03.
-        \item Con estructura local, el árbol supera a rejillas globales más finas con menos parámetros, y sus
-              cortes se replican en el resto de 2017.
-        \item \alert{Matiz:} no sustituye a una buena partición base, sino que la mejora.
-      \end{itemize}
-    \end{block}
-    \column{0.44\textwidth}
-    \begin{alertblock}{Pendiente para PFC III (20\,\%)}
-      \footnotesize
-      \begin{itemize}
-        \setlength{\itemsep}{0.5ex}
-        \item Ajustar con otros meses de 2017 y comparar los cortes.
-        \item Contrastar los patrones con el uso del suelo y el empleo.
-        \item Escenarios sintéticos con la variabilidad del feriado y con una rejilla global como verdad.
-        \item Redacción final y sustentación.
-      \end{itemize}
-    \end{alertblock}
+    \column{0.31\textwidth}
+    {\color{acc}\fontsize{20}{22}\selectfont\bfseries 1}\\[0.8ex]
+    {\small Refinar y agrupar optimizan \alert{la misma cantidad}, así que el árbol extiende \STCC\ sin cambiar su objetivo.}
+    \column{0.31\textwidth}
+    {\color{acc}\fontsize{20}{22}\selectfont\bfseries 2}\\[0.8ex]
+    {\small Con el bootstrap de días y el min-P los falsos cortes quedan \alert{bajo control} (FWER $\le$ 0.03).}
+    \column{0.31\textwidth}
+    {\color{acc}\fontsize{20}{22}\selectfont\bfseries 3}\\[0.8ex]
+    {\small Con estructura local supera a rejillas más finas y sus cortes \alert{se replican} en 2017. Mejora una buena base, no la sustituye.}
   \end{columns}
+  \vfill
+  {\color{softgray}\scriptsize PENDIENTE PARA PFC III (20\,\%)}\\[0.8ex]
+  \scriptsize
+  \tikz[baseline]\node[draw=acc,rounded corners=6pt,inner sep=3pt,anchor=base]{otros meses de 2017};\;
+  \tikz[baseline]\node[draw=acc,rounded corners=6pt,inner sep=3pt,anchor=base]{uso del suelo y empleo};\;
+  \tikz[baseline]\node[draw=acc,rounded corners=6pt,inner sep=3pt,anchor=base]{sintéticos con variabilidad de feriado};\;
+  \tikz[baseline]\node[draw=acc,rounded corners=6pt,inner sep=3pt,anchor=base]{redacción y sustentación};
+  \vspace{3ex}
 \end{frame}
 
 \begin{frame}[plain]
@@ -624,6 +541,13 @@
     \fill[acc] ([xshift=-1.1cm,yshift=-0.05cm]current page.center) rectangle ++(2.2cm,-0.05cm);
   \end{tikzpicture}
 \end{frame}
+
+% =====================================================================
+% RESPALDO PARA LAS PREGUNTAS
+% =====================================================================
+\appendix
+\parte{0}
+\input{Diapositivas_Respaldo}
 
 \begin{frame}[allowframebreaks]{Referencias}
   \scriptsize
