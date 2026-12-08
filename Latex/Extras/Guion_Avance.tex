@@ -1,0 +1,255 @@
+% =====================================================================
+% Guion de la exposición del Borrador de Tesis (PFC II)
+% 10 minutos de exposición y 5 de preguntas. Acompaña a Diapositivas_Avance.tex.
+% Compilar con: latexmk -pdf Guion_Avance.tex
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{needspace}
+
+\definecolor{ucspblue}{HTML}{14325A}
+\definecolor{acc}{HTML}{C8651B}
+\definecolor{softgray}{HTML}{5C6670}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8ex}
+
+\setlength{\fboxsep}{8pt}
+\setlength{\fboxrule}{0.6pt}
+\newsavebox{\cajabox}
+\newcommand{\cajainicio}[3]{\par\medskip\noindent
+  \begin{lrbox}{\cajabox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  \setlength{\parskip}{0.7ex}\textbf{\color{#1}#3}\par\smallskip}
+\newcommand{\cajafin}[2]{\end{minipage}\end{lrbox}\fcolorbox{#1}{#2}{\usebox{\cajabox}}\par\medskip}
+\newenvironment{guion}{\cajainicio{ucspblue}{ucspblue!6}{Qué decir}}{\cajafin{ucspblue}{ucspblue!6}}
+\newenvironment{nota}[1]{\cajainicio{acc}{acc!7}{#1}}{\cajafin{acc}{acc!7}}
+
+% Encabezado de cada lámina: {número}{título}{tiempo}{acumulado}
+\newcommand{\lamina}[4]{\needspace{12\baselineskip}\section*{Lámina #1. #2\hfill{\normalsize\mdseries\color{softgray}#3 \textbar\ al terminar, #4}}}
+% Qué señalar en la pantalla
+\newcommand{\senal}[1]{{\small\color{softgray}\textbf{Señalar.} #1\par}}
+
+\newcommand{\STCC}{ST-CC}
+\newcommand{\ASTCC}{AST-CC}
+\newcommand{\BBAC}{BBAC$_I$}
+
+\title{\textbf{Guion de exposición del borrador de tesis}\\[0.5ex]\large Extensión de ST-CC con refinamiento jerárquico por bloques\\para la detección de patrones espacio-temporales locales}
+\author{Luis Fabian Diaz Alvizuri}
+\date{Arequipa, diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Plan de tiempo}
+
+La exposición tiene un máximo de 10 minutos y el guion está pensado para 9 minutos y medio, de modo que quede medio minuto de margen para una pausa o un tropiezo. El inicio, que explica \STCC\ y lo que se busca mejorar, ocupa dos minutos y cuarto, porque sin él no se entiende la propuesta. Los resultados empiezan cerca del minuto 5 y ocupan 4 minutos y medio, casi la mitad de la exposición y más que cualquier otra parte, que es el énfasis que se pidió.
+
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Parte & Lámina & Tiempo & Acumulado \\
+\midrule
+Apertura & 1. Portada & 0:15 & 0:15 \\
+\STCC\ y su problema & 2. Punto de partida, \STCC & 1:15 & 1:30 \\
+ & 3. El problema, el tablero es global & 1:00 & 2:30 \\
+Objetivos & 4. Objetivos & 0:35 & 3:05 \\
+Propuesta & 5. \ASTCC & 0:50 & 3:55 \\
+ & 6. Cómo decide el árbol & 0:45 & 4:40 \\
+ & 7. Qué cambia en el pipeline & 0:15 & 4:55 \\
+Resultados & 8. Cómo evaluamos & 0:35 & 5:30 \\
+ & 9. R1, calibración y potencia & 0:50 & 6:20 \\
+ & 10. R2, base mala y rejillas & 0:30 & 6:50 \\
+ & 11. R3, taxis de Manhattan & 0:40 & 7:30 \\
+ & 12. R4, horarios y no volúmenes & 0:35 & 8:05 \\
+ & 13. R5, rejillas del mismo tamaño & 0:20 & 8:25 \\
+ & 14. R6, resto de 2017 & 0:30 & 8:55 \\
+Cierre & 15. Conclusiones & 0:30 & 9:25 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{nota}{Tres reglas para no pasarse de tiempo}
+Los paneles grises de las láminas de resultados están para que el jurado los lea, así que no se leen en voz alta. Basta decir qué mide el gráfico y cuál es la conclusión, y señalar con la mano la barra o el punto del que se habla.
+
+Hay dos puntos de control. Al pasar a la lámina 5 el reloj debería marcar unos 3:05, y al pasar a la lámina 9 unos 5:30. Si se va con más de 30 segundos de retraso en el segundo punto, la lámina 10 se dice solo con su panel izquierdo y la lámina 13 con su cifra grande.
+
+Las cifras se dicen redondeadas cuando no cambian el mensaje (casi dos tercios en lugar de 64.8 por ciento). Las que sí son el mensaje se dicen exactas, como el 100 por ciento de Poisson, el 3 por ciento del \emph{bootstrap}, el 95.9 por ciento y el 25 por ciento.
+\end{nota}
+
+% ---------------------------------------------------------------------
+\lamina{1}{Portada}{0:15}{0:15}
+
+\begin{guion}
+Buenos días. Soy Luis Fabian Diaz Alvizuri y les presento el avance de mi tesis, una extensión de \STCC\ con refinamiento jerárquico por bloques para detectar patrones espacio-temporales locales.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{2}{Punto de partida, ST-CC resume la movilidad en un tablero}{1:15}{1:30}
+
+\senal{Recorrer las tres figuras de izquierda a derecha, siguiendo las flechas.}
+
+\begin{guion}
+Empiezo por el método que esta tesis extiende. \STCC, de Liu y colaboradores, estudia la movilidad urbana con los viajes en taxi de Manhattan de noviembre de 2017, y lo hace en tres pasos. El primero arma una matriz con las 66 zonas de taxi como filas y las 12 franjas de dos horas del día como columnas, donde cada celda cuenta las llegadas a esa zona en esa franja. El segundo es un co-agrupamiento llamado \BBAC, que agrupa a la vez zonas y franjas de modo que, al reemplazar cada celda por el promedio de su bloque, se pierda la menor información posible. Así se obtiene este tablero, con ocho grupos de zonas por cuatro de horas, es decir 32 bloques. El tercero agrupa esos bloques con K-means, según su media y su desviación, en cuatro niveles de actividad. La gran virtud del método es que cada bloque se lee con una frase, como «este grupo de zonas, en este grupo de horas, tiene actividad alta».
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{3}{El problema, el tablero es global}{1:00}{2:30}
+
+\senal{El foco naranja de la matriz izquierda, y luego el mismo bloque ya promediado en la derecha.}
+
+\begin{guion}
+Esa misma estructura es su limitación, y es lo que busco mejorar. El tablero es global, porque cada corte de filas o de columnas atraviesa la matriz completa. En este ejemplo hay un foco de actividad en una esquina de un solo bloque, y \STCC\ lo reemplaza por el promedio del bloque, así que el foco desaparece. Para recuperarlo habría que aumentar los grupos de zonas o de horas en toda la matriz, agregando parámetros donde no hay nada que separar, y el paso de K-means tampoco ayuda, porque junta bloques ya formados y nunca parte uno. Además, no hay un criterio estadístico que diga si la variación dentro de un bloque es un patrón real o solo ruido. De ahí sale la pregunta de la tesis, cómo refinar solo donde hace falta y decidirlo con una prueba estadística.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{4}{Objetivos}{0:35}{3:05}
+
+\senal{Leer el objetivo general y recorrer la línea de los cuatro objetivos específicos.}
+
+\begin{guion}
+El objetivo general es proponer y validar una extensión de \STCC\ que refine la partición bloque por bloque, guiada por pruebas de significancia, sin perder la interpretabilidad. Los objetivos específicos son formular el refinamiento como un árbol de bloques, diseñar la regla de corte y de parada, comprobar con simulaciones que el método no inventa patrones y sí encuentra los reales, y aplicarlo a los taxis frente a \STCC. Los tres primeros están cumplidos y el cuarto va en un 80 por ciento.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{5}{Propuesta, AST-CC refina un bloque solo si la evidencia lo pide}{0:50}{3:55}
+
+\senal{Las dos matrices, el bloque del foco subdividido, y después la ecuación.}
+
+\begin{guion}
+La propuesta se llama \ASTCC. A la izquierda está la partición de \STCC\ y a la derecha la de \ASTCC, donde solo se subdivide el bloque del foco y los demás quedan intactos. Esto es posible por una propiedad del propio criterio de \STCC. Con conteos, lo que el tablero deja sin explicar dentro de un bloque es una devianza, $G^2_B$, y al cortar el bloque esa cantidad se reparte de forma exacta entre la ganancia del corte y lo que queda en cada hijo. Agrupar y refinar optimizan así la misma cantidad, y el tablero de \STCC\ pasa de ser el resultado final a ser el punto de partida.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{6}{Cómo decide el árbol en cada bloque}{0:45}{4:40}
+
+\senal{Seguir las tres cajas y la flecha que vuelve; después las tres piezas de abajo.}
+
+\begin{guion}
+En cada bloque el árbol se pregunta si hay interacción dentro de él. Si la hay, busca el mejor corte, de filas, de columnas o conjunto, y lo aplica solo si es significativo y además relevante, es decir, si su ganancia alcanza un umbral $\delta$. Luego repite lo mismo en cada hijo. Tres piezas hacen confiable esa decisión. El \emph{bootstrap} de días remuestrea días completos y respeta la variabilidad real de los viajes, el ajuste min-P corrige que se probaron miles de cortes para quedarse con el mejor, y el reparto de $\alpha$ controla los cortes falsos en todo el árbol.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{7}{Qué cambia en el pipeline}{0:15}{4:55}
+
+\senal{Las tres etapas naranjas de la línea de AST-CC.}
+
+\begin{guion}
+En resumen, \ASTCC\ reutiliza los datos y el tablero de \STCC\ y agrega tres etapas, la matriz diaria que necesita el \emph{bootstrap}, el árbol de cortes y la validación con el resto de 2017.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{8}{Cómo evaluamos el método}{0:35}{5:30}
+
+\senal{Primero el bloque izquierdo y después el derecho; las etiquetas verdes son el valor ideal.}
+
+\begin{guion}
+Paso a los resultados, el centro de esta exposición, que evaluamos en dos frentes. Con datos simulados se conoce la verdad, y medimos el FWER, la proporción de árboles con algún corte falso, que debe quedar bajo el 5 por ciento, la potencia y la distancia a la estructura verdadera. Con los taxis la verdad no se conoce, y medimos el error de ajuste, el número de parámetros, un criterio que castiga cada parámetro y el error fuera de la muestra.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{9}{R1, no inventa cortes y encuentra patrones débiles}{0:50}{6:20}
+
+\senal{La barra roja, la verde y la línea del 5\,\%; después el punto del 94\,\% en la curva naranja.}
+
+\begin{guion}
+El primer resultado responde si el método inventa cortes. En 200 matrices simuladas sin ningún patrón, con la variabilidad de los taxis reales, todo corte es falso. La prueba clásica de Poisson corta en el 100 por ciento de ellas, porque supone que los viajes varían poco de un día a otro. Con el \emph{bootstrap} de días y min-P no se pasa del 3 por ciento, por debajo del 5 permitido. A la derecha plantamos un patrón. Con un 35 por ciento más de viajes en un cuarto del bloque, el árbol completo lo encuentra en el 94 por ciento de los casos, y el resumido, con un $\delta$ mayor, se queda solo con los efectos grandes.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{10}{R2, repara una base mala y gana a rejillas con más parámetros}{0:30}{6:50}
+
+\senal{La barra roja larga frente a la naranja corta; después las barras naranjas, siempre las más bajas.}
+
+\begin{guion}
+El segundo resultado muestra dos cosas. Si la partición de \STCC\ es mala, porque agrupa las zonas por volumen y no por horario, el árbol corrige el 99.6 por ciento del error y queda casi en la partición verdadera. Y frente a usar más grupos en toda la matriz, con un número parecido de parámetros \ASTCC\ queda más cerca de la verdad que la rejilla global en los cinco tipos de patrón probados.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{11}{R3, recupera casi todo lo que ST-CC promedia}{0:40}{7:30}
+
+\senal{Las dos barras naranjas; después las líneas azules dentro de los rectángulos negros.}
+
+\begin{guion}
+Ahora los taxis reales. Lo que \STCC\ promedia dentro de sus bloques es la interacción local, y cada barra es su total. En días laborables el árbol explica el 95.9 por ciento con 71 cortes, y en el feriado el 90.7 por ciento con 52. A la derecha está el árbol resumido de días laborables, donde cada rectángulo negro es un bloque de \STCC\ y cada línea azul un corte del árbol. Con solo 13 cortes ya explica casi dos tercios, y la matriz se sigue leyendo por bloques.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{12}{R4, lo que el árbol revela, horarios y no volúmenes}{0:35}{8:05}
+
+\senal{En la figura, un bloque partido cuyas dos mitades tienen el mismo color; después la primera cifra.}
+
+\begin{guion}
+Lo más interesante es qué separan esos cortes. En 7 de los 10 bloques divididos las dos partes tienen el mismo nivel de actividad, y lo que las distingue es el horario. Por ejemplo, 13 zonas de volumen parecido se separan entre las que tienen su pico a las 8 de la mañana, como el distrito financiero, y las residenciales, con su pico a las 5 de la tarde. Es la huella del viaje al trabajo, que \STCC\ tenía en un solo bloque.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{13}{R5, menos error que las rejillas del mismo tamaño}{0:20}{8:25}
+
+\senal{La barra naranja frente a la de la rejilla $20\times6$, y el $-25$\,\%.}
+
+\begin{guion}
+Como un modelo con más parámetros siempre ajusta mejor, lo comparamos con rejillas de su mismo tamaño. Con 501 parámetros, \ASTCC\ tiene un 25 por ciento menos de error que la rejilla de 20 por 6, que usa 516. Y con un criterio que castiga cada parámetro, también queda primero.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{14}{R6, los cortes de noviembre se sostienen el resto de 2017}{0:30}{8:55}
+
+\senal{La barra azul frente a la naranja en cada periodo; después el 23 de 23.}
+
+\begin{guion}
+Por último, comprobamos que los cortes no fueran ruido de noviembre. Con el modelo ajustado en noviembre predecimos los otros once meses de 2017, y el error de \ASTCC\ es menos de la mitad del de \STCC, muy cerca del modelo saturado, que copia cada celda pero no se puede interpretar. Además, los 23 cortes de zonas del árbol resumido conservan su sentido todo el año.
+\end{guion}
+
+% ---------------------------------------------------------------------
+\lamina{15}{Conclusiones}{0:30}{9:25}
+
+\begin{guion}
+En conclusión, \ASTCC\ extiende \STCC\ con su misma función objetivo y recupera los patrones locales que el tablero promedia. No inventa patrones, explica lo local con menos error que rejillas del mismo tamaño y sus cortes se sostienen fuera de la muestra. Su límite es que mejora una buena partición de partida, pero no la sustituye. Muchas gracias, quedo atento a sus preguntas.
+\end{guion}
+
+% =====================================================================
+\newpage
+\section*{Preguntas probables (5 minutos)}
+
+Las respuestas están pensadas para unos 30 segundos cada una. Si la pregunta pide más detalle, las láminas de respaldo (\texttt{Diapositivas\_Respaldo.tex}, compilado aparte) tienen las tablas completas.
+
+\begin{nota}{¿Qué falta del cuarto objetivo, el 20 por ciento restante?}
+Lo que está hecho es la aplicación a noviembre de 2017, la comparación con \STCC\ y con rejillas globales, la estabilidad frente a la partición de partida y la validación en el resto del año. Para PFC III quedan tres tareas del cronograma, que son ajustar el árbol con otros meses de 2017 y comparar sus cortes con los de noviembre, contrastar los patrones con información de uso del suelo y empleo, y añadir escenarios sintéticos con la variabilidad del periodo feriado y con una rejilla global como verdad.
+\end{nota}
+
+\begin{nota}{¿Por qué no basta la prueba de Poisson?}
+Porque supone que la varianza de cada celda es igual a su media, y los viajes varían de un día a otro mucho más que eso, con una dispersión estimada de unas 2 veces la de Poisson en días laborables y de casi 7 en el feriado, y de forma correlacionada entre zonas, porque factores como el clima afectan a toda la ciudad. Con millones de viajes, una prueba de Poisson declara significativa casi cualquier diferencia, y por eso cortó en todas las simulaciones sin patrón. El \emph{bootstrap} remuestrea días completos y conserva esa variabilidad sin suponer una distribución.
+\end{nota}
+
+\begin{nota}{¿Cómo se elige $\delta$?}
+$\delta$ no es un parámetro estadístico sino un umbral de resolución, el efecto mínimo que vale la pena reportar. Se usa en dos niveles. El árbol completo usa $\delta = 0.00025$ nats por viaje, el valor a partir del cual el árbol prácticamente deja de cambiar, y es el que se compara con \STCC\ y con las rejillas. El árbol resumido usa un $\delta$ mayor, de 0.005 en días laborables y 0.02 en el feriado, que deja entre 10 y 15 cortes, y es el que se interpreta. Los datos no permiten fijar un único $\delta$, porque todos los cortes de la rejilla de valores probada se replican fuera de la muestra.
+\end{nota}
+
+\begin{nota}{¿Para qué sirve min-P si ya hay una prueba por bloque?}
+En cada bloque se evalúan miles de cortes posibles y se elige el mejor. Si a ese mejor corte se le calculara el p-valor como si se hubiera fijado de antemano, saldría significativo casi siempre, por puro azar. Min-P repite la búsqueda del mejor corte en cada réplica del \emph{bootstrap}, de modo que el p-valor ya tiene en cuenta que se eligió el máximo.
+\end{nota}
+
+\begin{nota}{¿Cómo se controlan los cortes falsos en todo el árbol?}
+El nivel global $\alpha = 0.05$ se reparte entre los bloques base según su número de viajes, y cuando un bloque se corta su nivel se divide entre sus hijos con la misma regla, siguiendo las pruebas jerárquicas de Meinshausen. Un bloque solo se prueba si su padre fue cortado. Así, los niveles de todo el árbol nunca suman más que $\alpha$, y la probabilidad de hacer al menos un corte falso en todo el árbol, que es el FWER, queda por debajo del 5 por ciento. Las simulaciones de R1 lo confirman, con un máximo del 3 por ciento.
+\end{nota}
+
+\begin{nota}{¿Por qué no aumentar $K_R$ y $K_T$ en \STCC?}
+Porque cada grupo nuevo divide la matriz completa y agrega parámetros también donde no hay patrón. R2 y R5 lo comparan directamente. Con el mismo número de parámetros, la rejilla global tiene más error que \ASTCC, tanto con datos simulados como con los taxis, porque gasta parámetros en bloques homogéneos.
+\end{nota}
+
+\begin{nota}{¿Qué pasa en el feriado? ¿Depende de la partición de partida?}
+Sí, y por eso lo dice la conclusión. En el feriado los bloques de \STCC\ son mucho más heterogéneos, porque la implementación disponible agrupa por volumen y junta franjas sin relación, como las 2 de la madrugada con las 8 de la mañana. El árbol corrige gran parte de eso, pero el resultado final depende más de la base que en días laborables. Por eso \ASTCC\ se presenta como una mejora de una buena partición y no como su sustituto.
+\end{nota}
+
+\begin{nota}{El modelo saturado tiene menos error que \ASTCC. ¿No es mejor usarlo?}
+El saturado copia noviembre celda por celda, con 792 parámetros, y no da ningún grupo que interpretar, así que no responde la pregunta de la tesis. Sirve como cota, el mejor error posible. Lo relevante es que \ASTCC, con 501 parámetros y una estructura de bloques legible, queda muy cerca de esa cota y lejos de \STCC.
+\end{nota}
+
+\end{document}
